@@ -79,7 +79,8 @@ services:
       TZ: ${TZ:-America/Chicago}
       LOG_LEVEL: info
     networks:
-      - docker_ipvlan
+      docker_ipvlan:
+        ipv4_address: 192.168.200.9
 
   seerr:
     image: ghcr.io/seerr-team/seerr:latest

@@ -2,7 +2,7 @@ name: qbittorrent-vpn
 
 services:
   gluetun:
-    image: qmcgaw/gluetun:v3.39.1
+    image: qmcgaw/gluetun:v3.41.3
     container_name: qbittorrent_gluetun_vpn
     restart: unless-stopped
     cap_add:
@@ -19,7 +19,7 @@ services:
       FIREWALL_OUTBOUND_SUBNETS: ${GLUETUN_FIREWALL_OUTBOUND_SUBNETS:-192.168.0.0/24,192.168.200.0/24}
       HEALTH_TARGET_ADDRESSES: ${GLUETUN_HEALTH_TARGET_ADDRESSES:-cloudflare.com:443,github.com:443}
       HEALTH_RESTART_VPN: on
-      DOT: off
+      DNS_UPSTREAM_RESOLVER_TYPE: plain
       LOG_LEVEL: ${GLUETUN_LOG_LEVEL:-info}
       TZ: ${TZ:-America/Chicago}
     volumes:
