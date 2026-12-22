@@ -11,7 +11,6 @@ Centralized logging and metrics stack for the condo lab.
 - `node_exporter` for host CPU, memory, filesystem, and network metrics
 - `cadvisor` for container CPU, memory, filesystem, and network metrics
 - `dozzle` for fast operator log inspection from the Docker socket
-- `watchtower` for automatic image updates and container refresh
 - `intel-gpu-exporter` for Intel iGPU metrics on port `9100`
 
 ## Why
@@ -77,10 +76,8 @@ docker compose logs -f alloy
   network
 - Dozzle keeps the Docker socket read-only because the goal is log inspection,
   not container control
-- Watchtower checks all running containers for new images every 6 hours and
-  removes old images after successful updates
-- Automatic updates can restart application containers, so unexpected image
-  changes upstream can still create downtime or behavior changes
+- Images are not updated automatically. Run `src/docker/up.sh pull`, then
+  `src/docker/up.sh`, to update every stack with secrets from Infisical
 
 ## Collected labels
 
