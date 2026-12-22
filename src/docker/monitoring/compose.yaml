@@ -88,21 +88,6 @@ services:
       - monitoring
       - docker_ipvlan
 
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: monitoring_watchtower_updater
-    restart: unless-stopped
-    environment:
-      DOCKER_API_VERSION: "1.40"
-    command:
-      - --cleanup
-      - --interval
-      - "21600"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - monitoring
-
   alloy:
     image: grafana/alloy:v1.15.0
     container_name: monitoring_alloy_collector

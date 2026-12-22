@@ -23,7 +23,6 @@ The stack definition lives in:
 - `node_exporter` for host metrics
 - `cadvisor` for container metrics
 - `dozzle` for quick live container log inspection
-- `watchtower` for automatic container image updates
 
 ## Setup flow
 
@@ -103,17 +102,15 @@ Grafana auto-loads an **MS01 Overview** dashboard that includes:
   monitoring stack network
 - Dozzle joins the `ipvlan` network only so operators can reach its web UI
   through Traefik while Docker socket access stays read-only
-- Watchtower stays internal and checks all running containers for new images
-  every 6 hours, then restarts containers when updates are available
 
 ## Update behavior
 
-- Watchtower uses the Docker socket to monitor all running containers on the
-  host
-- Old images are removed after successful updates to reduce image drift and
-  disk usage
-- This improves patch hygiene, but it also means upstream image changes can
-  restart services without a manual maintenance window
+- Container images on the host are not updated automatically
+- To update, change any pinned image tags in the relevant `compose.yaml`, then
+  run `src/docker/up.sh pull` followed by `src/docker/up.sh`. This covers every
+  stack and injects secrets from Infisical
+- Old images stay on the host after an update. Remove them with
+  `docker image prune`
 
 ## Related docs
 
