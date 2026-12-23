@@ -70,6 +70,16 @@
     mode: "0600"
   when: platform_doco_cd.containers | length == 0
 
+- name: Download the doco-cd images
+  community.docker.docker_compose_v2_pull:
+    project_src: "{{ platform_dir }}/doco-cd"
+    policy: missing
+  register: platform_doco_cd_pull
+  until: platform_doco_cd_pull is succeeded
+  retries: 5
+  delay: 15
+  when: platform_doco_cd.containers | length == 0
+
 - name: Install doco-cd and wait until it is healthy
   community.docker.docker_compose_v2:
     project_src: "{{ platform_dir }}/doco-cd"

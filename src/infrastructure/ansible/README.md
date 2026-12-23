@@ -42,7 +42,7 @@ The default package list is defined in `inventory/group_vars/homelab.yml`.
 ```bash
 cd src/infrastructure/ansible
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook playbooks/bootstrap.yml --ask-become-pass --ask-vault-pass
+ansible-playbook playbooks/bootstrap.yml --ask-vault-pass
 ```
 
 From the repository root, the same setup runs as three steps: `just ansible-ms01`,

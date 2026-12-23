@@ -96,7 +96,7 @@ From the repository root:
 ```bash
 cd src/infrastructure/ansible
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook playbooks/bootstrap.yml --ask-become-pass --ask-vault-pass
+ansible-playbook playbooks/bootstrap.yml --ask-vault-pass
 ```
 
 The platform role needs an encrypted vault file. Create it first with

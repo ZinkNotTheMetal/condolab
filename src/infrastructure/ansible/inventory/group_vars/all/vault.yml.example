@@ -1,5 +1,6 @@
 ---
-# Bootstrap secrets: only what is needed before doco-cd can read from Infisical.
+# Bootstrap secrets: only what Ansible needs to set up the host, and what is
+# needed before doco-cd can read from Infisical.
 # App secrets do not belong here. Keep them in Infisical, where doco-cd reads
 # them when it deploys each app.
 #
@@ -36,3 +37,7 @@ vault_infisical_env: |
 # Leave this empty for the first run. The identity can only be created once
 # Infisical is running.
 vault_doco_client_secret: ""
+
+# sudo password of the Ansible user on the MS-01.
+# Why it is here: Ansible uses it instead of asking for it on every run.
+ansible_become_password: ""

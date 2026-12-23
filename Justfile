@@ -51,7 +51,7 @@ infisical-ms01: (_playbook-ms01 "infisical")
 doco-cd-ms01: (_playbook-ms01 "doco-cd")
 
 _playbook-ms01 playbook: trust-ms01-host-key
-    @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/{{playbook}}.yml --limit ms01-01 --ask-become-pass --ask-vault-pass
+    @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/{{playbook}}.yml --limit ms01-01 --ask-vault-pass
 
 # Install a local public key for passwordless SSH to MS01.
 copy-ssh-id-ms01 user=ms01_user pubkey=ms01_pubkey:

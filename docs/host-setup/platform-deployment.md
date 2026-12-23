@@ -14,9 +14,11 @@ Ansible installs doco-cd once. After that, doco-cd updates itself from
 
 ## Set up once
 
-Infisical starts empty on Postgres 19. The machine identity doco-cd signs in
-with can only be created once Infisical is running, so the setup has separate
-steps.
+Infisical starts empty on Postgres 19, in its own folder. The old database stays
+in `/condolab-data-zfs/databases/infisical/postgres`.
+
+The machine identity doco-cd signs in with can only be created once Infisical is
+running, so the setup has separate steps.
 
 ### 1. Prepare the secrets
 
@@ -110,13 +112,16 @@ are not removed automatically.
 
 ## Recover
 
+- **First Infisical start failed:** fix the cause, remove the containers with
+  `docker compose -p infisical down` on the host, then run `just infisical-ms01`
+  again. The data folders are kept.
 - **Failed Infisical update:** an older version cannot use a database that a
   newer one has already changed. Restore the backup taken before the update,
   then deploy the older version.
 - **Broken doco-cd:** revert the version on `main`, pull, run
   `docker compose -p doco-cd rm -sf` on the host, then run `just doco-cd-ms01`. Keep the
   `doco-cd_data` volume.
-- **Rebuilt host:** restore `/condolab-data-zfs/databases/infisical/postgres`
+- **Rebuilt host:** restore `/condolab-data-zfs/databases/infisical/postgres-19`
   before running the platform role. The doco-cd machine identity is stored in
   that database.
 
