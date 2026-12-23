@@ -1,0 +1,4 @@
+name: qbittorrent
+external_secrets:
+  PIA_OPENVPN_USER: "220542ec-fbad-4999-94f9-b493efec476b:prod:PIA_OPENVPN_USER"
+  PIA_OPENVPN_PASSWORD: "220542ec-fbad-4999-94f9-b493efec476b:prod:PIA_OPENVPN_PASSWORD"

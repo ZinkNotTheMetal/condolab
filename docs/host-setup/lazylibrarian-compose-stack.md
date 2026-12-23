@@ -55,6 +55,6 @@ docker compose logs -f lazylibrarian
 ## Related docs
 
 - [Media Compose stack](media-compose-stack.md)
-- [qBittorrent VPN Compose stack](qbittorrent-vpn-compose-stack.md)
+- [qBittorrent VPN Compose stack](qbittorrent-compose-stack.md)
 - [Traefik Compose stack](traefik-compose-stack.md)
 - [Naming conventions and standards](../standards/naming-conventions.md)

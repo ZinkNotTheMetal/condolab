@@ -12,7 +12,7 @@ media library.
 
 The stack definition lives in:
 
-- `src/docker/media/`
+- `src/apps/media/`
 
 ## Included services
 
@@ -20,33 +20,12 @@ The stack definition lives in:
 - `Radarr` for movie automation
 - `Prowlarr` for indexer management
 - `FlareSolverr` for compatible indexer access
-- `Overseerr` for user requests
+- `Seerr` for user requests
 
-## Setup flow
+## Deployment
 
-1. Copy `src/docker/media/.env.example` to `src/docker/media/.env`.
-2. Confirm the external `ipvlan` Docker network already exists.
-3. Confirm the NAS mounts for `/mnt/Files/Torrent-Data`, `/mnt/Media/Movies`,
-   and `/mnt/Media/TV Shows` exist on the host.
-4. Create host config directories for each service under
-   `/condolab-data-zfs/apps/media/`.
-5. Start the stack from `src/docker/media/`.
-6. Open each web UI and finish the service-to-service wiring.
-
-## Basic commands
-
-From `src/docker/media/`:
-
-```bash
-cp .env.example .env
-mkdir -p /condolab-data-zfs/apps/media/sonarr/config
-mkdir -p /condolab-data-zfs/apps/media/radarr/config
-mkdir -p /condolab-data-zfs/apps/media/prowlarr/config
-mkdir -p /condolab-data-zfs/apps/media/overseerr/config
-docker compose up -d
-docker compose ps
-docker compose logs -f qbittorrent
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## Access pattern
 
@@ -54,10 +33,12 @@ docker compose logs -f qbittorrent
 - `Radarr` is routed through Traefik as `https://radarr.zinkzone.tech`
 - `Prowlarr` is routed through Traefik as `https://prowlarr.zinkzone.tech`
 - `Seerr` is routed through Traefik as `https://seerr.zinkzone.tech`
-- `FlareSolverr` is not exposed through Traefik, but it joins the shared
-  `ipvlan` network so it can reach external sites for challenge solving
-- qBittorrent now lives in the dedicated VPN stack and is reached by Sonarr and
-  Radarr through `http://$(just ms01-host):8080`
+- `FlareSolverr` has no web page. Prowlarr reaches it at
+  `http://192.168.200.9:8191`
+- Sonarr, Radarr, and Prowlarr reach qBittorrent at
+  `https://qbittorrent.zinkzone.tech`
+- each app also has its own address, listed in
+  [Apps](../../src/apps/README.md)
 
 ## Filesystem expectations
 
@@ -71,7 +52,7 @@ automation workflow can import completed files without path remapping.
 
 ## Related docs
 
-- [qBittorrent VPN Compose stack](qbittorrent-vpn-compose-stack.md)
+- [qBittorrent VPN Compose stack](qbittorrent-compose-stack.md)
 - [Plex Compose stack](plex-compose-stack.md)
 - [Monitoring Compose stack](monitoring-compose-stack.md)
 - [Traefik Compose stack](traefik-compose-stack.md)

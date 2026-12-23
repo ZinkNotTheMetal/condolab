@@ -29,8 +29,10 @@ services:
       - traefik.http.routers.searxng.middlewares=security-headers@file
       - traefik.http.services.searxng.loadbalancer.server.port=8080
     networks:
-      - default
-      - proxy
+      default:
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.16
 
   valkey:
     image: docker.io/valkey/valkey:9.2.2-alpine
@@ -46,5 +48,11 @@ services:
       retries: 5
 
 networks:
+  # The higher metric makes the app answer over ipvlan, where its clients are.
+  default:
+    driver_opts:
+      metric: "200"
   proxy:
+    external: true
+  ipvlan:
     external: true

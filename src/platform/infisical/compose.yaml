@@ -38,6 +38,8 @@ services:
       infisical:
         aliases:
           - infisical
+      ipvlan:
+        ipv4_address: 192.168.200.201
   db:
     image: postgres:19.0-alpine
     container_name: infisical-db
@@ -78,4 +80,6 @@ networks:
   infisical:
     internal: true
   proxy:
+    external: true
+  ipvlan:
     external: true

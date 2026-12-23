@@ -1,0 +1,72 @@
+name: qbittorrent
+
+services:
+  gluetun:
+    image: docker.io/qmcgaw/gluetun:v3.41.3
+    container_name: qbittorrent-gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: private internet access
+      VPN_TYPE: openvpn
+      OPENVPN_USER: ${PIA_OPENVPN_USER}
+      OPENVPN_PASSWORD: ${PIA_OPENVPN_PASSWORD}
+      SERVER_REGIONS: US East
+      FIREWALL: "on"
+      FIREWALL_OUTBOUND_SUBNETS: 192.168.0.0/16
+      HEALTH_TARGET_ADDRESSES: cloudflare.com:443,github.com:443
+      HEALTH_RESTART_VPN: "on"
+      DNS_UPSTREAM_RESOLVER_TYPE: plain
+      LOG_LEVEL: info
+      TZ: America/Chicago
+    ports:
+      - "8080:8080"
+    volumes:
+      - /condolab-data-zfs/apps/qbittorrent/gluetun:/gluetun
+    healthcheck:
+      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.zinkzone.tech`)
+      - traefik.http.routers.qbittorrent.entrypoints=websecure
+      - traefik.http.routers.qbittorrent.tls=true
+      - traefik.http.routers.qbittorrent.middlewares=security-headers@file
+      - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
+    networks:
+      - proxy
+
+  # Shares the network of gluetun, so it has no connection without the VPN.
+  app:
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495
+    container_name: qbittorrent-app
+    restart: unless-stopped
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
+    network_mode: service:gluetun
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Chicago
+      WEBUI_PORT: 8080
+    volumes:
+      - /condolab-data-zfs/apps/qbittorrent/config:/config
+      - /mnt/Files/Torrent-Data:/downloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  proxy:
+    external: true
