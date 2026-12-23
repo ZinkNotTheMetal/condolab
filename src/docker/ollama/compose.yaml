@@ -12,7 +12,7 @@ services:
     devices:
       - /dev/dri:/dev/dri
     volumes:
-      - /condolab-data-zfs/docker/ollama/models:/root/.ollama
+      - /condolab-data-zfs/apps/ollama/models:/root/.ollama
     labels:
       - traefik.enable=true
       - traefik.docker.network=ipvlan

@@ -30,7 +30,7 @@ providers:
   docker:
     endpoint: unix:///var/run/docker.sock
     exposedByDefault: false
-    network: ipvlan
+    network: proxy
   file:
     directory: /etc/traefik/config
     watch: true

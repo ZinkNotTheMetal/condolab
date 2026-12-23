@@ -1,2 +1,11 @@
 name: doco-cd
 working_dir: src/platform/doco-cd
+---
+# Deploys every folder in src/apps. Each one has its own .doco-cd.yml with the
+# stack name and the secrets it needs from Infisical.
+name: apps
+working_dir: src/apps
+auto_discovery:
+  enabled: true
+  depth: 1
+  delete: true

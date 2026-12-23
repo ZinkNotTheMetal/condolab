@@ -5,12 +5,11 @@ general:
   instance_name: ZinkZone Search
 
 server:
-  secret_key: ultrasecretkey #replace on server
   limiter: false
   image_proxy: true
 
 search:
-  safe_search: 1
+  safe_search: 0
   autocomplete: duckduckgo
   default_lang: auto
   formats:

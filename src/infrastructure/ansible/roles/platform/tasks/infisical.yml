@@ -69,7 +69,7 @@
         platform_infisical_postgres_dir in
         (platform_infisical_db.container.Mounts | map(attribute='Source') | list)
     fail_msg: >-
-      The running infisical_db container does not store its data in
+      The running infisical-db container does not store its data in
       {{ platform_infisical_postgres_dir }}. Move the data before continuing.
     quiet: true
   when: platform_infisical_running_pg | default(0) | int >= 19
@@ -123,12 +123,13 @@
 - name: Start Infisical and wait until it is healthy
   community.docker.docker_compose_v2:
     project_src: "{{ platform_dir }}/infisical"
+    remove_orphans: true
     wait: true
     wait_timeout: 180
 
 - name: Read the Infisical container address
   community.docker.docker_container_info:
-    name: infisical
+    name: infisical-app
   register: platform_infisical_started
   no_log: true
 

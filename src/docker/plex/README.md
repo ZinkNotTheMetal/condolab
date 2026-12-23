@@ -27,8 +27,8 @@ host only for Plex configuration and temporary transcode files.
 3. Create the local config and transcode paths:
 
 ```bash
-mkdir -p /condolab-data-zfs/docker/plex/config
-mkdir -p /condolab-data-zfs/docker/plex/transcode
+mkdir -p /condolab-data-zfs/apps/plex/config
+mkdir -p /condolab-data-zfs/apps/plex/transcode
 ```
 
 1. Start the stack:

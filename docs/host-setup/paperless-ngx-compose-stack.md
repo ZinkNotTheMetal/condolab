@@ -35,8 +35,8 @@ Use that mount for Paperless document data:
 Keep these paths local to the MS-01:
 
 ```text
-/condolab-data-zfs/docker/paperless-ngx/data
-/condolab-data-zfs/docker/paperless-ngx/redis
+/condolab-data-zfs/apps/paperless-ngx/data
+/condolab-data-zfs/apps/paperless-ngx/redis
 /condolab-data-zfs/databases/paperless-ngx/postgres
 ```
 
@@ -58,8 +58,8 @@ From `src/docker/paperless-ngx/`:
 ```bash
 cp .env.example .env
 chmod 600 .env
-mkdir -p /condolab-data-zfs/docker/paperless-ngx/data
-mkdir -p /condolab-data-zfs/docker/paperless-ngx/redis
+mkdir -p /condolab-data-zfs/apps/paperless-ngx/data
+mkdir -p /condolab-data-zfs/apps/paperless-ngx/redis
 mkdir -p /condolab-data-zfs/databases/paperless-ngx/postgres
 mkdir -p /mnt/Files/condolab/documents/paperless/consume
 mkdir -p /mnt/Files/condolab/documents/paperless/media

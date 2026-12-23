@@ -7,14 +7,14 @@
 
 - name: Inspect the existing Infisical backend
   community.docker.docker_container_info:
-    name: infisical
+    name: infisical-app
   register: platform_infisical_backend
   when: platform_container_socket.stat.exists
   no_log: true
 
 - name: Inspect the existing Infisical database
   community.docker.docker_container_info:
-    name: infisical_db
+    name: infisical-db
   register: platform_infisical_db
   when: platform_container_socket.stat.exists
   no_log: true
@@ -33,7 +33,7 @@
       set -euo pipefail
       umask 077
       backup="{{ platform_infisical_backup_dir }}/infisical-postgres-$(date -u +%Y%m%dT%H%M%SZ).dump"
-      docker exec infisical_db sh -c \
+      docker exec infisical-db sh -c \
         'pg_dump --username="$POSTGRES_USER" --format=custom "$POSTGRES_DB"' > "$backup.partial"
       mv "$backup.partial" "$backup"
     executable: /bin/bash

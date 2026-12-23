@@ -5,7 +5,7 @@ it supports.
 
 | Layer | Owner | Contains |
 | --- | --- | --- |
-| 0. Host | Ansible | Debian, Podman, ipvlan, NFS |
+| 0. Host | Ansible | Debian, Podman, networks, NFS |
 | 1. Platform | Ansible | Infisical, then doco-cd |
 | 2. Apps | doco-cd | Traefik, monitoring, media, and the rest |
 
@@ -71,8 +71,8 @@ Run `just doco-cd-ms01`, then check `docker compose -p doco-cd logs` on the host
 The bootstrap installs Podman as root and serves its Docker-compatible API at
 `/run/docker.sock`. The `docker` and `docker compose` commands keep working.
 
-If Docker Engine is running, the bootstrap stops and disables it. That stops
-**every** container, and none of them come back until you deploy them again.
+If Docker Engine is installed, the bootstrap removes it. That stops its
+containers, and none of them come back until you deploy them again.
 
 Before the switch:
 
@@ -91,14 +91,12 @@ just ansible-ms01
 Deploy Infisical and doco-cd next, then Traefik, then the other stacks one at a
 time.
 
-To go back, do not run the bootstrap again. Stop the Podman containers and start Docker again. Docker Engine
-and its containers are left on the host:
+Docker Engine, its containers, images, and volumes are deleted, so there is no
+way back to Docker. Data in host folders is kept. The `docker` command stays
+because Ansible needs it, but it talks to Podman.
 
-```bash
-sudo podman stop --all
-sudo systemctl disable --now podman.socket podman-restart.service
-sudo systemctl enable --now docker.socket docker.service
-```
+Use `podman ps -a` to list the containers and their health. The Docker command
+does not show the health of Podman containers.
 
 ## Update
 

@@ -3,6 +3,8 @@ podman_dpkg_architecture_map:
   x86_64: amd64
   aarch64: arm64
   armv7l: armhf
+podman_proxy_network: proxy
+podman_proxy_subnet: 10.90.0.0/24
 podman_ipvlan_enabled: false
 podman_ipvlan_name: ipvlan
 podman_ipvlan_mode: l3

@@ -25,7 +25,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - /condolab-data-zfs/docker/n8n/data:/home/node/.n8n
+      - /condolab-data-zfs/apps/n8n/data:/home/node/.n8n
     labels:
       - traefik.enable=true
       - traefik.docker.network=ipvlan

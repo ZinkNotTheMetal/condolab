@@ -1,9 +1,9 @@
-name: core-traefik
+name: traefik
 
 services:
-  traefik:
-    image: traefik:v3.6
-    container_name: core_traefik_edge
+  app:
+    image: docker.io/library/traefik:v3.8.3
+    container_name: traefik-app
     restart: unless-stopped
     user: "0:0"
     command:
@@ -17,15 +17,21 @@ services:
     volumes:
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
       - ./config:/etc/traefik/config:ro
-      - /condolab-data-zfs/docker/traefik/acme/acme.json:/etc/traefik/acme/acme.json
+      - /condolab-data-zfs/apps/traefik/acme/acme.json:/etc/traefik/acme/acme.json
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    extra_hosts:
-      - host.docker.internal:host-gateway
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
-      docker_ipvlan:
+      proxy:
+      ipvlan:
         ipv4_address: 192.168.200.200
 
 networks:
-  docker_ipvlan:
-    name: ipvlan
+  proxy:
+    external: true
+  ipvlan:
     external: true
