@@ -10,6 +10,7 @@ services:
         condition: service_healthy
     environment:
       BACKEND: opengym-api
+      MCP_BACKEND: opengym-mcp
       # The web server is not root, and Podman does not let it use port 80.
       NGINX_PORT: "8080"
       # Podman's DNS on the proxy network. The default only exists on Docker.
@@ -35,16 +36,42 @@ services:
     image: ghcr.io/duartesantos8/opengym-api:1.4.7
     container_name: opengym-api
     restart: unless-stopped
+    command: ["node", "--import", "/app/coach-key.mjs", "server.js"]
     environment:
       RP_ID: gym.zinkzone.tech
       RP_NAME: openGym
       ORIGIN: https://gym.zinkzone.tech
       FIRST_USER_ADMIN: "1"
       TRUST_PROXY: "1"
+      MCP: "on"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_APIKEY_OPENGYM}
     volumes:
+      - ./coach-key.mjs:/app/coach-key.mjs:ro
       - /condolab-data-zfs/apps/opengym/data:/data
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # On proxy, so the AI Coach can reach Ollama.
+    networks:
+      - default
+      - proxy
+
+  # Lets AI assistants read and log workouts at https://gym.zinkzone.tech/mcp.
+  mcp:
+    image: ghcr.io/duartesantos8/opengym-mcp:1.4.7
+    container_name: opengym-mcp
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      OPENGYM_API_URL: http://opengym-api:3000
+      ORIGIN: https://gym.zinkzone.tech
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/mcp/health"]
       interval: 30s
       timeout: 5s
       retries: 5
