@@ -4,8 +4,9 @@ http:
       headers:
         browserXssFilter: true
         contentTypeNosniff: true
-        frameDeny: true
-        referrerPolicy: no-referrer
+        # qBittorrent opens its own windows in frames.
+        customFrameOptionsValue: SAMEORIGIN
+        referrerPolicy: same-origin
         stsIncludeSubdomains: true
         stsPreload: true
         stsSeconds: 31536000

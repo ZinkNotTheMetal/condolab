@@ -36,8 +36,13 @@ install it prints a temporary password at every start until you set one:
 
 1. Run `docker logs qbittorrent-app | grep -i password` on the host.
 2. Log in as `admin` and set a password under **Tools > Options > WebUI**.
-3. Use the same login in Sonarr, Radarr, and Prowlarr. The host is
-   `qbittorrent.zinkzone.tech`, port `443`, with SSL.
+3. On the same page, turn on **Enable reverse proxy support** and set the trusted
+   proxies to `10.90.0.0/24`, the `proxy` network. Without this, one app with a
+   wrong password locks everyone out of `https://qbittorrent.zinkzone.tech` for an
+   hour.
+4. Turn on **Bypass authentication for clients in whitelisted IP subnets** and add
+   `192.168.200.0/24`, so Sonarr, Radarr, and Prowlarr do not need the login.
+5. In those apps, the host is `qbittorrent.zinkzone.tech`, port `443`, with SSL.
 
 ## Filesystem expectations
 
