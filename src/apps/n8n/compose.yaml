@@ -1,0 +1,70 @@
+name: n8n
+
+services:
+  app:
+    image: docker.io/n8nio/n8n:3.7.4
+    container_name: n8n-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      N8N_HOST: n8n.zinkzone.tech
+      N8N_PORT: 5678
+      N8N_PROTOCOL: https
+      N8N_PROXY_HOPS: 1
+      WEBHOOK_URL: https://n8n.zinkzone.tech/
+      GENERIC_TIMEZONE: America/Chicago
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: db
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_POSTGRES_PASSWORD}
+    volumes:
+      - /condolab-data-zfs/apps/n8n/data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.n8n.rule=Host(`n8n.zinkzone.tech`)
+      - traefik.http.routers.n8n.entrypoints=websecure
+      - traefik.http.routers.n8n.tls=true
+      - traefik.http.routers.n8n.middlewares=security-headers@file
+      - traefik.http.services.n8n.loadbalancer.server.port=5678
+    networks:
+      default:
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.22
+
+  db:
+    image: docker.io/library/postgres:18.7-alpine
+    container_name: n8n-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${N8N_POSTGRES_PASSWORD}
+      POSTGRES_DB: n8n
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=n8n", "--dbname=n8n"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    volumes:
+      - /condolab-data-zfs/databases/n8n/postgres:/var/lib/postgresql
+
+networks:
+  # Internal, so replies to clients never leave through this network.
+  default:
+    internal: true
+  proxy:
+    external: true
+  ipvlan:
+    external: true

@@ -48,10 +48,9 @@ services:
       retries: 5
 
 networks:
-  # The higher metric makes the app answer over ipvlan, where its clients are.
+  # Internal, so replies to clients never leave through this network.
   default:
-    driver_opts:
-      metric: "200"
+    internal: true
   proxy:
     external: true
   ipvlan:

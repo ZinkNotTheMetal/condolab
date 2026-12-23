@@ -12,7 +12,7 @@ makes both searchable in Grafana early in the lab build.
 
 The stack definition lives in:
 
-- `src/docker/monitoring/`
+- `src/apps/monitoring/`
 
 ## Included services
 
@@ -20,44 +20,19 @@ The stack definition lives in:
 - `grafana` for dashboards and log search
 - `alloy` for Docker log discovery and forwarding
 - `prometheus` for metrics storage
-- `node_exporter` for host metrics
+- `node-exporter` for host metrics
 - `cadvisor` for container metrics
 - `dozzle` for quick live container log inspection
 
-## Setup flow
+## Deployment
 
-1. Copy `src/docker/monitoring/.env.example` to
-   `src/docker/monitoring/.env`.
-2. Set a strong Grafana admin password.
-3. Ensure the external `ipvlan` Docker network already exists.
-4. Create host storage directories or ZFS datasets for Loki, Grafana, and
-   Prometheus, plus Dozzle state.
-5. Start the stack from `src/docker/monitoring/`.
-6. Confirm Grafana loads, Alloy is pushing logs into Loki, and Prometheus is
-   scraping the exporters.
-
-## Basic commands
-
-From `src/docker/monitoring/`:
-
-```bash
-cp .env.example .env
-mkdir -p /condolab-data-zfs/apps/monitoring/loki
-mkdir -p /condolab-data-zfs/apps/monitoring/grafana
-mkdir -p /condolab-data-zfs/apps/monitoring/prometheus
-mkdir -p /condolab-data-zfs/apps/monitoring/dozzle
-chown -R 10001:10001 /condolab-data-zfs/apps/monitoring/loki
-chown -R 472:472 /condolab-data-zfs/apps/monitoring/grafana
-docker compose up -d
-docker compose ps
-docker compose logs -f alloy
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## How collection works
 
 - application containers write to stdout and stderr as normal
-- Docker's default `json-file` logger stores those logs on the host
-- Alloy reads container streams from the Docker socket
+- Alloy reads them from the Podman socket
 - Loki stores the logs
 - Grafana queries Loki through a provisioned data source
 - Prometheus scrapes metrics from node exporter, cAdvisor, Alloy, and itself
@@ -100,17 +75,12 @@ Grafana auto-loads an **MS01 Overview** dashboard that includes:
 - Loki stays private inside the monitoring stack network
 - Prometheus, Alloy, node exporter, and cAdvisor stay private inside the
   monitoring stack network
-- Dozzle joins the `ipvlan` network only so operators can reach its web UI
-  through Traefik while Docker socket access stays read-only
+- Grafana and Dozzle also have their own addresses, listed in
+  [Apps](../../src/apps/README.md)
 
 ## Update behavior
 
-- Container images on the host are not updated automatically
-- To update, change any pinned image tags in the relevant `compose.yaml`, then
-  run `src/docker/up.sh pull` followed by `src/docker/up.sh`. This covers every
-  stack and injects secrets from Infisical
-- Old images stay on the host after an update. Remove them with
-  `docker image prune`
+Change the image version in `compose.yaml` and merge it to `main`.
 
 ## Related docs
 

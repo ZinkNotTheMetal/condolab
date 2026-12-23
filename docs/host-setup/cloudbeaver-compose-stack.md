@@ -10,36 +10,18 @@ switching between separate admin tools.
 
 ## Stack location
 
-- `src/docker/cloudbeaver/`
+- `src/apps/cloudbeaver/`
 
 ## Included behavior
 
 - runs CloudBeaver behind Traefik as `https://query.zinkzone.tech`
 - stores the CloudBeaver workspace under `/condolab-data-zfs/apps/cloudbeaver/workspace`
-- joins the shared `ipvlan` Docker network for Traefik routing
+- joins the shared `proxy` network for Traefik routing
 
-## Setup flow
+## Deployment
 
-1. Confirm the Traefik stack is healthy.
-2. Copy `src/docker/cloudbeaver/.env.example` to
-   `src/docker/cloudbeaver/.env`.
-3. Ensure the external `ipvlan` Docker network already exists.
-4. Create the local workspace directory.
-5. Start the stack from `src/docker/cloudbeaver/`.
-6. Open CloudBeaver through Traefik and complete the first-run admin setup.
-7. Add database connections for the internal services you want to manage.
-
-## Basic commands
-
-From `src/docker/cloudbeaver/`:
-
-```bash
-cp .env.example .env
-mkdir -p /condolab-data-zfs/apps/cloudbeaver/workspace
-docker compose up -d
-docker compose ps
-docker compose logs -f cloudbeaver
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## Operational notes
 
