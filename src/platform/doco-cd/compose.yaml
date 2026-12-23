@@ -15,7 +15,7 @@ services:
       # Internal address: the public hostname needs Traefik, which needs secrets
       # from Infisical.
       SECRET_PROVIDER_SITE_URL: http://infisical:8080
-      SECRET_PROVIDER_CLIENT_ID: <machine-identity-client-id>
+      SECRET_PROVIDER_CLIENT_ID: 0016a380-2439-4f58-9fe2-7574cc9a7e71
       SECRET_PROVIDER_CLIENT_SECRET_FILE: /run/secrets/infisical
       POLL_CONFIG: |
         - url: https://github.com/ZinkNotTheMetal/condolab.git
