@@ -5,7 +5,8 @@ qBittorrent behind a Private Internet Access VPN.
 ## Includes
 
 - `gluetun` for the VPN connection and firewall
-- `app` for qBittorrent, which shares the network of `gluetun`
+- `app` for qBittorrent
+- `network`, which holds the network that the other two share
 
 ## Files
 

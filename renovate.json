@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests", ":semanticCommits"],
+  "timezone": "America/Chicago",
+  "schedule": ["* 0-5 * * 6"],
+  "prHourlyLimit": 0,
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Merge everything except major updates without me",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["pinDigest", "digest", "patch", "minor"],
+      "automerge": true,
+      "ignoreTests": true
+    },
+    {
+      "description": "n8n pre-releases look like normal minor versions",
+      "matchPackageNames": ["/n8nio/n8n/"],
+      "separateMinorPatch": true
+    },
+    {
+      "description": "n8n pre-releases look like normal minor versions",
+      "matchPackageNames": ["/n8nio/n8n/"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "Replacing this container disconnects qBittorrent and its VPN",
+      "matchPackageNames": ["registry.k8s.io/pause"],
+      "enabled": false
+    },
+    {
+      "description": "Skip old qBittorrent images tagged 14.x and 20.x",
+      "matchPackageNames": ["/linuxserver/qbittorrent/"],
+      "allowedVersions": "<14"
+    },
+    {
+      "description": "SearXNG has no version numbers, only a date and a commit",
+      "matchPackageNames": ["/searxng/searxng/"],
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
+    }
+  ]
+}

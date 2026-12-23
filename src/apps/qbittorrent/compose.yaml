@@ -1,8 +1,26 @@
 name: qbittorrent
 
 services:
+  # Holds the network for the other two. Podman cannot replace a container while
+  # another one uses its network, so this one must never need an update.
+  network:
+    image: registry.k8s.io/pause:3.10.1@sha256:278fb9dbcca9518083ad1e11276933a2e96f23de604a3a08cc3c80002767d24c
+    container_name: qbittorrent-network
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.zinkzone.tech`)
+      - traefik.http.routers.qbittorrent.entrypoints=websecure
+      - traefik.http.routers.qbittorrent.tls=true
+      - traefik.http.routers.qbittorrent.middlewares=security-headers@file
+      - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
+    networks:
+      - proxy
+
   gluetun:
-    image: docker.io/qmcgaw/gluetun:v3.41.3
+    image: docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
     container_name: qbittorrent-gluetun
     restart: unless-stopped
     cap_add:
@@ -22,8 +40,6 @@ services:
       DNS_UPSTREAM_RESOLVER_TYPE: plain
       LOG_LEVEL: info
       TZ: America/Chicago
-    ports:
-      - "8080:8080"
     volumes:
       - /condolab-data-zfs/apps/qbittorrent/gluetun:/gluetun
     healthcheck:
@@ -32,26 +48,18 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.zinkzone.tech`)
-      - traefik.http.routers.qbittorrent.entrypoints=websecure
-      - traefik.http.routers.qbittorrent.tls=true
-      - traefik.http.routers.qbittorrent.middlewares=security-headers@file
-      - traefik.http.services.qbittorrent.loadbalancer.server.port=8080
-    networks:
-      - proxy
+    network_mode: service:network
 
-  # Shares the network of gluetun, so it has no connection without the VPN.
+  # Shares its network with gluetun, whose firewall blocks everything but the VPN.
   app:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495
+    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     container_name: qbittorrent-app
     restart: unless-stopped
     depends_on:
       gluetun:
         condition: service_healthy
         restart: true
-    network_mode: service:gluetun
+    network_mode: service:network
     environment:
       PUID: 1000
       PGID: 1000

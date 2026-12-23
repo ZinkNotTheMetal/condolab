@@ -31,6 +31,13 @@ The first visit creates the owner account.
 - files: `/condolab-data-zfs/apps/n8n/data`
 - database: `/condolab-data-zfs/databases/n8n/postgres`
 
+On a new host, create the files folder first and give it to user `1000`.
+Otherwise n8n cannot write to it and keeps restarting:
+
+```bash
+sudo install -d -o 1000 -g 1000 /condolab-data-zfs/apps/n8n/data
+```
+
 ## Related docs
 
 - [Traefik Compose stack](traefik-compose-stack.md)
