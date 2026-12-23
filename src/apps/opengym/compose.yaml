@@ -1,0 +1,58 @@
+name: opengym
+
+services:
+  app:
+    image: ghcr.io/duartesantos8/opengym-web:1.4.7
+    container_name: opengym-app
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      BACKEND: opengym-api
+      # The web server is not root, and Podman does not let it use port 80.
+      NGINX_PORT: "8080"
+      # Podman's DNS on the proxy network. The default only exists on Docker.
+      RESOLVER: 10.90.0.1
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.opengym.rule=Host(`gym.zinkzone.tech`)
+      - traefik.http.routers.opengym.entrypoints=websecure
+      - traefik.http.routers.opengym.tls=true
+      - traefik.http.routers.opengym.middlewares=security-headers@file
+      - traefik.http.services.opengym.loadbalancer.server.port=8080
+    networks:
+      - default
+      - proxy
+
+  api:
+    image: ghcr.io/duartesantos8/opengym-api:1.4.7
+    container_name: opengym-api
+    restart: unless-stopped
+    environment:
+      RP_ID: gym.zinkzone.tech
+      RP_NAME: openGym
+      ORIGIN: https://gym.zinkzone.tech
+      FIRST_USER_ADMIN: "1"
+      TRUST_PROXY: "1"
+    volumes:
+      - /condolab-data-zfs/apps/opengym/data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - default
+
+networks:
+  default:
+  proxy:
+    external: true

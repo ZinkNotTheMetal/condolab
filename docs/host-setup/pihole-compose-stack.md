@@ -47,16 +47,21 @@ Also delete the `doco-cd` line from `~/.ssh/authorized_keys` on the Pi.
 
 ## Blocklists
 
-A new installation only has the default list. Add these under **Lists**, then
-run **Tools > Update Gravity**:
+A new installation only has the default list. Turn it off under **Lists** and add:
 
-- `https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt`
+- `https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt`
 - `https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.medium.txt`
 
-They update every Sunday. The full threat list is too large for the 1 GB of
+Under **Domains**, allow `googleadservices.com` and `www.googleadservices.com`.
+Without them, sponsored Google links do not open. Then run
+**Tools > Update Gravity**.
+
+The lists update every Sunday. The full threat list is too large for the 1 GB of
 memory on this Pi.
 
-If a site breaks, find the blocked name in the **Query Log** and allow it.
+If a site breaks, find the blocked name in the **Query Log** and allow it. If that
+happens often, use `pro.txt` instead of `pro.plus.txt`. It blocks less. Do not use
+both.
 
 ## Check
 

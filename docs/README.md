@@ -19,6 +19,7 @@ Primary documentation for the condo lab.
 - [Container updates](host-setup/container-updates.md)
 - [CloudBeaver Compose stack](host-setup/cloudbeaver-compose-stack.md)
 - [n8n Compose stack](host-setup/n8n-compose-stack.md)
+- [openGym Compose stack](host-setup/opengym-compose-stack.md)
 
 ### Standards
 
