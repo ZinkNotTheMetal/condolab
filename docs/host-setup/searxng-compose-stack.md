@@ -43,5 +43,4 @@ one local search backend later.
 
 - [Traefik Compose stack](traefik-compose-stack.md)
 - [Ollama Compose stack](ollama-compose-stack.md)
-- [KaraKeep Compose stack](karakeep-compose-stack.md)
 - [Naming conventions and standards](../standards/naming-conventions.md)

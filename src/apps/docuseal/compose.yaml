@@ -1,0 +1,41 @@
+name: docuseal
+
+services:
+  app:
+    image: docker.io/docuseal/docuseal:3.4.4
+    container_name: docuseal-app
+    restart: unless-stopped
+    environment:
+      FORCE_SSL: "true"
+      HOST: sign.zinkzone.tech
+    volumes:
+      - /condolab-data-zfs/apps/docuseal/data:/data/docuseal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.docuseal.rule=Host(`sign.zinkzone.tech`)
+      - traefik.http.routers.docuseal.entrypoints=websecure
+      - traefik.http.routers.docuseal.tls=true
+      - traefik.http.routers.docuseal.middlewares=docuseal-security-headers,docuseal-proxy-headers
+      - traefik.http.middlewares.docuseal-security-headers.headers.browserxssfilter=true
+      - traefik.http.middlewares.docuseal-security-headers.headers.contenttypenosniff=true
+      - traefik.http.middlewares.docuseal-security-headers.headers.framedeny=true
+      - traefik.http.middlewares.docuseal-security-headers.headers.referrerpolicy=same-origin
+      - traefik.http.middlewares.docuseal-security-headers.headers.stsincludesubdomains=true
+      - traefik.http.middlewares.docuseal-security-headers.headers.stspreload=true
+      - traefik.http.middlewares.docuseal-security-headers.headers.stsseconds=31536000
+      - traefik.http.middlewares.docuseal-proxy-headers.headers.customrequestheaders.X-Forwarded-Proto=https
+      - traefik.http.middlewares.docuseal-proxy-headers.headers.customrequestheaders.X-Forwarded-Host=sign.zinkzone.tech
+      - traefik.http.services.docuseal.loadbalancer.passhostheader=true
+      - traefik.http.services.docuseal.loadbalancer.server.port=3000
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

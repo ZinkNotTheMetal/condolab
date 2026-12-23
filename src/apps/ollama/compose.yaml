@@ -1,0 +1,38 @@
+name: ollama
+
+services:
+  app:
+    image: docker.io/ollama/ollama:0.40.25
+    container_name: ollama-app
+    restart: unless-stopped
+    environment:
+      # Vulkan is on by default in current images; the iGPU must be opted into
+      # explicitly or Ollama drops it during device discovery.
+      OLLAMA_IGPU_ENABLE: "1"
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - /condolab-data-zfs/apps/ollama/models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ollama.rule=Host(`ollama.zinkzone.tech`)
+      - traefik.http.routers.ollama.entrypoints=websecure
+      - traefik.http.routers.ollama.tls=true
+      - traefik.http.routers.ollama.middlewares=security-headers@file
+      - traefik.http.services.ollama.loadbalancer.server.port=11434
+    networks:
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.19
+
+networks:
+  proxy:
+    external: true
+  ipvlan:
+    external: true

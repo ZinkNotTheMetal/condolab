@@ -74,13 +74,7 @@ The bootstrap installs Podman as root and serves its Docker-compatible API at
 If Docker Engine is installed, the bootstrap removes it. That stops its
 containers, and none of them come back until you deploy them again.
 
-Before the switch:
-
-- Save the secrets of every stack outside Infisical. The public Infisical
-  address needs Traefik, which will be stopped.
-- Move container-to-container traffic off the `ipvlan` network. Podman does not
-  resolve container names there. This affects KaraKeep to Ollama and any
-  connection inside the media stack that uses a container name.
+Before the switch, save the secrets of every stack outside Infisical.
 
 Then run the bootstrap:
 

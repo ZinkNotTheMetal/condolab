@@ -31,15 +31,13 @@ Folder, project, and data folder share the app name. Containers are
 - `ipvlan` gives a container its own address on `192.168.200.0/24`, so you can
   open it directly without Traefik. Podman does not resolve container names on
   it, and containers cannot reach the MS-01 itself over it.
-- Do not set `internal: true` on a network of a container that needs the
-  internet. Podman does not resolve internet names there.
+- Set `internal: true` on `default` when a container also has an `ipvlan`
+  address. Otherwise that address does not answer reliably. A container that is
+  only on an internal network has no internet access.
 
 To publish an app, join `proxy` and `ipvlan`, pick a free address, and add the
 Traefik labels. See
 [Traefik](traefik/README.md).
-
-If an app also has a private network, set `metric: "200"` on that network as in
-[SearXNG](searxng/compose.yaml). Otherwise its own address does not answer.
 
 | Address | App |
 | --- | --- |
@@ -50,6 +48,13 @@ If an app also has a private network, set `metric: "200"` on that network as in
 | `http://192.168.200.14:5055` | Seerr |
 | `http://192.168.200.15:7878` | Radarr |
 | `http://192.168.200.16:8080` | SearXNG |
+| `http://192.168.200.17:3000` | Grafana |
+| `http://192.168.200.18:8080` | Dozzle |
+| `http://192.168.200.19:11434` | Ollama |
+| `http://192.168.200.20:8978` | CloudBeaver |
+| `http://192.168.200.22:5678` | n8n |
 | `https://192.168.200.200` | Traefik |
 | `http://192.168.200.201:8080` | Infisical |
 | `http://192.168.0.7:8080` | qBittorrent |
+
+DocuSeal only works through `https://sign.zinkzone.tech`.

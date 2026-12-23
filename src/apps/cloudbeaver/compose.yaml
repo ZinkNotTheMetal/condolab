@@ -1,0 +1,34 @@
+name: cloudbeaver
+
+services:
+  app:
+    image: docker.io/dbeaver/cloudbeaver:26.3.1
+    container_name: cloudbeaver-app
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: -Xmx1024m
+    volumes:
+      - /condolab-data-zfs/apps/cloudbeaver/workspace:/opt/cloudbeaver/workspace
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8978"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.cloudbeaver.rule=Host(`query.zinkzone.tech`)
+      - traefik.http.routers.cloudbeaver.entrypoints=websecure
+      - traefik.http.routers.cloudbeaver.tls=true
+      - traefik.http.routers.cloudbeaver.middlewares=security-headers@file
+      - traefik.http.services.cloudbeaver.loadbalancer.server.port=8978
+    networks:
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.20
+
+networks:
+  proxy:
+    external: true
+  ipvlan:
+    external: true

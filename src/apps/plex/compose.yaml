@@ -23,7 +23,15 @@ services:
       - /mnt/Media/Movies:/data/movies:ro
       - /mnt/Media/TV Shows:/data/tv:ro
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:32400/identity"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:32400/identity",
+        ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -38,7 +46,6 @@ services:
     networks:
       proxy:
       ipvlan:
-        # Seerr is configured with this address.
         ipv4_address: 192.168.200.12
 
 networks:

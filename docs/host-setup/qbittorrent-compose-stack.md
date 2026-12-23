@@ -51,6 +51,26 @@ install it prints a temporary password at every start until you set one:
   VPN
 - the Traefik labels are on Gluetun for the same reason
 
+## Troubleshooting
+
+- **Gluetun reports `TLS key negotiation failed`:** its list of VPN servers is
+  out of date. Update it on the host, then restart Gluetun:
+
+  ```bash
+  docker run --rm -v /condolab-data-zfs/apps/qbittorrent/gluetun:/gluetun \
+    docker.io/qmcgaw/gluetun:v3.41.3 update -enduser \
+    -providers "private internet access"
+  ```
+
+- **doco-cd reports `has dependent containers`:** Podman cannot replace Gluetun
+  while qBittorrent uses its network. This happens on every Gluetun update.
+  Remove both, and doco-cd creates them again:
+
+  ```bash
+  docker rm -f qbittorrent-app
+  docker rm -f qbittorrent-gluetun
+  ```
+
 ## Related docs
 
 - [Media Compose stack](media-compose-stack.md)

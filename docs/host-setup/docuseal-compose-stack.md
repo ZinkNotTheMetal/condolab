@@ -9,7 +9,7 @@ sign PDF documents without relying on a cloud-only signature platform.
 
 ## Stack location
 
-- `src/docker/docuseal/`
+- `src/apps/docuseal/`
 
 ## Included behavior
 
@@ -18,27 +18,12 @@ sign PDF documents without relying on a cloud-only signature platform.
   small and avoid a separate secrets file
 - stores DocuSeal files, SQLite data, and generated runtime secrets under
   `/condolab-data-zfs/apps/docuseal/data`
-- joins the shared `ipvlan` Docker network for Traefik routing
+- joins the shared `proxy` network for Traefik routing
 
-## Setup flow
+## Deployment
 
-1. Confirm the Traefik stack is healthy.
-2. Ensure the external `ipvlan` Docker network already exists.
-3. Create the local storage directory.
-4. Start the stack from `src/docker/docuseal/`.
-5. Open DocuSeal through Traefik and complete the first-run admin setup.
-6. Upload one test PDF and verify a private signing flow end to end.
-
-## Basic commands
-
-From `src/docker/docuseal/`:
-
-```bash
-mkdir -p /condolab-data-zfs/apps/docuseal/data
-docker compose up -d
-docker compose ps
-docker compose logs -f docuseal
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## Operational notes
 
