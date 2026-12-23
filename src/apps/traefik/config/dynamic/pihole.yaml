@@ -1,0 +1,26 @@
+http:
+  routers:
+    pihole:
+      rule: Host(`pihole.zinkzone.tech`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      middlewares:
+        - security-headers
+        - pihole-home
+      service: pihole
+
+  middlewares:
+    # Pi-hole answers 404 on its bare address.
+    pihole-home:
+      redirectRegex:
+        regex: ^https://pihole\.zinkzone\.tech/?$
+        replacement: https://pihole.zinkzone.tech/admin/
+
+  services:
+    pihole:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: http://192.168.0.111
