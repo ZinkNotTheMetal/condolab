@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "docker:pinDigests", ":semanticCommits"],
+  "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "America/Chicago",
   "schedule": ["* 0-5 * * 6"],
   "prHourlyLimit": 0,
@@ -9,7 +9,7 @@
     {
       "description": "Merge everything except major updates without me",
       "matchManagers": ["docker-compose"],
-      "matchUpdateTypes": ["pinDigest", "digest", "patch", "minor"],
+      "matchUpdateTypes": ["patch", "minor"],
       "automerge": true,
       "ignoreTests": true
     },

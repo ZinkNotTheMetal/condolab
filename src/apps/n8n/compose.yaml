@@ -2,7 +2,7 @@ name: n8n
 
 services:
   app:
-    image: docker.io/n8nio/n8n:3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
+    image: docker.io/n8nio/n8n:3.7.4
     container_name: n8n-app
     restart: unless-stopped
     depends_on:
@@ -45,7 +45,7 @@ services:
         ipv4_address: 192.168.200.22
 
   db:
-    image: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    image: docker.io/library/postgres:19.0-alpine
     container_name: n8n-db
     restart: unless-stopped
     environment:

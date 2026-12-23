@@ -14,8 +14,8 @@ box there to get an update sooner.
 
 ## What merges by itself
 
-Renovate merges minor versions, patches, and rebuilt images. You merge major
-versions, and minor versions of n8n.
+Renovate merges minor versions and patches. You merge major versions, and minor
+versions of n8n.
 
 There are no checks before an automatic merge. If an update breaks an app,
 revert its commit on `main`. An app that has already changed its database may not
@@ -32,14 +32,14 @@ start on the older version.
 
 ## Image versions
 
-Write each image as `name:version@sha256:...`. The version tells Renovate what to
-look for, and the digest makes sure the same image is always deployed. Do not use
-`latest`, because a new major version would then look like a small update.
+Write each image as `name:version`. Do not use `latest`, because Renovate cannot
+tell which version it is.
 
 - use the short LinuxServer tags, such as `4.0.20`. Renovate cannot compare tags
   that end in `-ls10`
 - SearXNG has no version numbers, so its tag is a date and a commit
-- you can leave out the digest for a new image. Renovate adds it
+- a rebuilt image with the same version is not picked up. The app gets it with
+  the next version
 
 ## Related docs
 
