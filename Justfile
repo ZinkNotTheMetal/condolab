@@ -41,6 +41,10 @@ trust-ms01-host-key:
     @chmod 600 "$HOME/.ssh/known_hosts"
     @host="$(just ms01-host)" && (ssh-keygen -F "$host" >/dev/null || ssh-keyscan -H "$host" >> "$HOME/.ssh/known_hosts")
 
+# Trust the current SSH host key for the Raspberry Pi, if doco-cd deploys to it.
+trust-dns-server-host-key: trust-ms01-host-key
+    @! grep -q '^platform_doco_cd_remote_enabled: true' {{ansible_dir}}/inventory/host_vars/ms01-01.yml || (host="$(sed -n 's/^ansible_host: *//p' {{ansible_dir}}/inventory/host_vars/dns-server.yml)" && ssh-keygen -F "$host" >/dev/null || ssh-keyscan -H "$host" >> "$HOME/.ssh/known_hosts")
+
 # Step 1: set up the ms01 host and Podman.
 ansible-ms01: (_playbook-ms01 "bootstrap")
 
@@ -48,7 +52,7 @@ ansible-ms01: (_playbook-ms01 "bootstrap")
 infisical-ms01: (_playbook-ms01 "infisical")
 
 # Step 3: install doco-cd, once its machine identity exists in Infisical.
-doco-cd-ms01: (_playbook-ms01 "doco-cd")
+doco-cd-ms01: trust-dns-server-host-key (_playbook-ms01 "doco-cd")
 
 _playbook-ms01 playbook: trust-ms01-host-key
     @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/{{playbook}}.yml --limit ms01-01 --ask-vault-pass

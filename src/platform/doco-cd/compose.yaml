@@ -25,6 +25,9 @@ services:
       - data:/data
       # Absolute path: doco-cd redeploys this file from its own checkout.
       - /opt/condolab/doco-cd/client_secret:/run/secrets/infisical:ro
+      # SSH key and Docker context for deploying to the Raspberry Pi.
+      - /opt/condolab/doco-cd/ssh:/root/.ssh:ro
+      - /opt/condolab/doco-cd/docker:/root/.docker:ro
     # Podman ignores the healthcheck built into the image, so it is set here.
     healthcheck:
       test: ["CMD", "/healthcheck"]

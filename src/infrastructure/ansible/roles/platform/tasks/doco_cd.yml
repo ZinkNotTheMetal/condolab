@@ -44,6 +44,33 @@
   register: platform_doco_cd_client_secret
   no_log: true
 
+# The doco-cd compose file always mounts these, so they exist even when empty.
+- name: Create the doco-cd SSH and Docker context directories
+  ansible.builtin.file:
+    path: "{{ platform_dir }}/doco-cd/{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - ssh
+    - docker
+
+- name: Connect doco-cd to the remote host
+  ansible.builtin.import_tasks: doco_cd_remote.yml
+  when: platform_doco_cd_remote_enabled | bool
+
+- name: Remove the doco-cd connection to the remote host
+  ansible.builtin.file:
+    path: "{{ platform_dir }}/doco-cd/{{ item }}"
+    state: absent
+  loop:
+    - ssh/id_ed25519
+    - ssh/id_ed25519.pub
+    - ssh/known_hosts
+    - docker/contexts
+  when: not platform_doco_cd_remote_enabled | bool
+
 - name: Create doco-cd data volume
   community.docker.docker_volume:
     name: doco-cd_data

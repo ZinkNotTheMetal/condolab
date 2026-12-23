@@ -6,3 +6,5 @@ timezone: America/Chicago
 podman_ipvlan_enabled: true
 podman_ipvlan_name: ipvlan
 podman_ipvlan_subnet: 192.168.200.0/24
+# Lets doco-cd deploy to the Raspberry Pi (dns-server) over SSH.
+platform_doco_cd_remote_enabled: true

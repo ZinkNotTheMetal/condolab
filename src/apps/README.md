@@ -1,6 +1,8 @@
 # Apps
 
-`doco-cd` deploys every folder here to the MS-01. A merge to `main` is the
+`doco-cd` deploys every folder here to the MS-01, except
+[Pi-hole](../../docs/host-setup/pihole-compose-stack.md), which runs on the
+Raspberry Pi. A merge to `main` is the
 deployment, and a revert is the rollback. It checks for changes every three
 minutes.
 
@@ -61,5 +63,6 @@ Traefik labels. See
 | `https://192.168.200.200` | Traefik |
 | `http://192.168.200.201:8080` | Infisical |
 | `http://192.168.0.7:8080` | qBittorrent |
+| `http://192.168.0.111/admin` | Pi-hole |
 
 DocuSeal only works through `https://sign.zinkzone.tech`.

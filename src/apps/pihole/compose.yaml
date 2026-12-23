@@ -1,0 +1,29 @@
+name: pihole
+
+services:
+  app:
+    image: docker.io/pihole/pihole:2026.12.0
+    container_name: pihole-app
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: America/Chicago
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      FTLCONF_webserver_port: 80o,443os
+      FTLCONF_dns_port: "53"
+      FTLCONF_dns_upstreams: 1.1.1.1;1.0.0.1;9.9.9.9
+      # Also answer the VPN and the other UniFi networks.
+      FTLCONF_dns_listeningMode: ALL
+      # Every app address goes to Traefik.
+      FTLCONF_misc_dnsmasq_lines: address=/*.zinkzone.tech/192.168.200.200
+      FTLCONF_ntp_ipv4_active: "false"
+      FTLCONF_ntp_ipv6_active: "false"
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - /opt/condolab/pihole:/etc/pihole
+    healthcheck:
+      test: ["CMD-SHELL", "dig -p $$FTLCONF_dns_port +short +norecurse +retry=0 @127.0.0.1 pi.hole || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5m

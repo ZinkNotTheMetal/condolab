@@ -4,3 +4,7 @@ platform_compose_source_dir: "{{ playbook_dir }}/../../../platform"
 platform_infisical_postgres_dir: /condolab-data-zfs/databases/infisical/postgres
 platform_infisical_redis_dir: /condolab-data-zfs/databases/infisical/redis
 platform_infisical_backup_dir: /condolab-data-zfs/backups/infisical
+platform_doco_cd_remote_enabled: false
+platform_doco_cd_remote: dns-server
+platform_doco_cd_remote_host: "{{ hostvars[platform_doco_cd_remote].ansible_host }}"
+platform_doco_cd_remote_user: "{{ hostvars[platform_doco_cd_remote].ansible_user }}"

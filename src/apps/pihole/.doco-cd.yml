@@ -1,0 +1,5 @@
+name: pihole
+# Runs on the Raspberry Pi, not on the MS-01.
+context: dns-server
+external_secrets:
+  PIHOLE_PASSWORD: "220542ec-fbad-4999-94f9-b493efec476b:prod:PIHOLE_PASSWORD"

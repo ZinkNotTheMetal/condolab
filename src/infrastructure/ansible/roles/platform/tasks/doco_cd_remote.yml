@@ -1,0 +1,64 @@
+---
+# doco-cd deploys to other hosts over SSH, using a Docker context for each one.
+- name: Create the Docker context directory
+  ansible.builtin.file:
+    path: "{{ platform_dir }}/doco-cd/docker/contexts/meta/{{ platform_doco_cd_remote | hash('sha256') }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Create the doco-cd SSH key
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -q
+      - -t
+      - ed25519
+      - -N
+      - ""
+      - -C
+      - doco-cd
+      - -f
+      - "{{ platform_dir }}/doco-cd/ssh/id_ed25519"
+    creates: "{{ platform_dir }}/doco-cd/ssh/id_ed25519"
+
+- name: Read the doco-cd public key
+  ansible.builtin.slurp:
+    src: "{{ platform_dir }}/doco-cd/ssh/id_ed25519.pub"
+  register: platform_doco_cd_public_key
+
+- name: Read the SSH host key of the remote host
+  ansible.builtin.slurp:
+    src: /etc/ssh/ssh_host_ed25519_key.pub
+  delegate_to: "{{ platform_doco_cd_remote }}"
+  become: false
+  register: platform_doco_cd_host_key
+
+- name: Trust the SSH host key of the remote host
+  ansible.builtin.copy:
+    content: "{{ platform_doco_cd_remote_host }} {{ platform_doco_cd_host_key.content | b64decode | trim }}\n"
+    dest: "{{ platform_dir }}/doco-cd/ssh/known_hosts"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Write the Docker context
+  ansible.builtin.copy:
+    content: >-
+      {{ {"Name": platform_doco_cd_remote, "Metadata": {}, "Endpoints": {"docker": {
+      "Host": "ssh://" ~ platform_doco_cd_remote_user ~ "@" ~ platform_doco_cd_remote_host,
+      "SkipTLSVerify": false}}} | to_json }}
+    dest: "{{ platform_dir }}/doco-cd/docker/contexts/meta/{{ platform_doco_cd_remote | hash('sha256') }}/meta.json"
+    owner: root
+    group: root
+    mode: "0600"
+
+# The key can only be used to reach the container engine, not to open a shell.
+- name: Allow doco-cd to reach the container engine on the remote host
+  ansible.posix.authorized_key:
+    user: "{{ platform_doco_cd_remote_user }}"
+    key: "{{ platform_doco_cd_public_key.content | b64decode | trim }}"
+    key_options: restrict,command="docker system dial-stdio"
+  delegate_to: "{{ platform_doco_cd_remote }}"
+  become: false
