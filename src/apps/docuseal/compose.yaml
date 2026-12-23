@@ -2,7 +2,7 @@ name: docuseal
 
 services:
   app:
-    image: docker.io/docuseal/docuseal:3.4.4@sha256:50775ac082f1abcea36460c52a88a7bf7fab3624c47cf74acb9754699f65c0dd
+    image: docker.io/docuseal/docuseal:3.4.4
     container_name: docuseal-app
     restart: unless-stopped
     environment:

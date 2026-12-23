@@ -4,7 +4,7 @@ services:
   # Holds the network for the other two. Podman cannot replace a container while
   # another one uses its network, so this one must never need an update.
   network:
-    image: registry.k8s.io/pause:3.10.1@sha256:278fb9dbcca9518083ad1e11276933a2e96f23de604a3a08cc3c80002767d24c
+    image: registry.k8s.io/pause:3.10.1
     container_name: qbittorrent-network
     restart: unless-stopped
     ports:
@@ -20,7 +20,7 @@ services:
       - proxy
 
   gluetun:
-    image: docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+    image: docker.io/qmcgaw/gluetun:v3.41.3
     container_name: qbittorrent-gluetun
     restart: unless-stopped
     cap_add:
@@ -52,7 +52,7 @@ services:
 
   # Shares its network with gluetun, whose firewall blocks everything but the VPN.
   app:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent-app
     restart: unless-stopped
     depends_on:

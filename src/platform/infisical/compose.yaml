@@ -2,7 +2,7 @@ name: infisical
 
 services:
   app:
-    image: infisical/infisical:v0.167.29@sha256:f734ecff139662a9fe37af530706fda2cbef8510ddd35a360ef427a71385542a
+    image: infisical/infisical:v0.167.29
     container_name: infisical-app
     restart: unless-stopped
     depends_on:
@@ -41,7 +41,7 @@ services:
       ipvlan:
         ipv4_address: 192.168.200.201
   db:
-    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    image: postgres:19.0-alpine
     container_name: infisical-db
     restart: unless-stopped
     env_file:
@@ -58,7 +58,7 @@ services:
     networks:
       - infisical
   redis:
-    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    image: redis:8.12.2-alpine
     container_name: infisical-redis
     restart: unless-stopped
     command:
