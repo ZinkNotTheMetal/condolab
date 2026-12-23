@@ -1,7 +1,7 @@
 # Infisical Compose stack
 
-This is the application step after the MS-01 Debian install, Ansible bootstrap,
-and Traefik edge stack are in place.
+This is part of the platform layer that Ansible deploys before any application
+stack, including Traefik.
 
 ## Goal
 
@@ -12,7 +12,7 @@ move out of scattered local `.env` files and into one managed platform.
 
 The stack definition lives in:
 
-- `src/docker/infisical/`
+- `src/platform/infisical/`
 
 ## Included services
 
@@ -22,27 +22,11 @@ The stack definition lives in:
 
 ## Setup flow
 
-1. Review the stack files in `src/docker/infisical/`.
-2. Copy `src/docker/infisical/.env.example` to `src/docker/infisical/.env`.
-3. Replace placeholder values with generated secrets and set `SITE_URL` to
-   `https://secrets.zinkzone.tech` or the final routed hostname you choose.
-4. If this is a fresh Postgres 18 deployment, remove any old database files from
-    `/condolab-data-zfs/databases/infisical/postgres` before the first start.
-5. Ensure the external `ipvlan` Docker network already exists.
-6. Start the stack from that directory.
-7. Verify the app responds through Traefik on the routed HTTPS hostname.
+Ansible deploys this stack from `/opt/condolab/infisical` on the host. Follow
+[Platform deployment](platform-deployment.md) and do not start it by hand.
 
-## Basic commands
-
-From `src/docker/infisical/`:
-
-```bash
-cp .env.example .env
-chmod 600 .env
-docker compose up -d
-docker compose ps
-docker compose logs -f backend
-```
+Never delete `/condolab-data-zfs/databases/infisical/postgres` on an existing
+host. It holds every stored secret.
 
 ## Networking
 
@@ -65,6 +49,7 @@ docker compose logs -f backend
 
 ## Related docs
 
+- [Platform deployment](platform-deployment.md)
 - [Traefik Compose stack](traefik-compose-stack.md)
 - [MS-01 Debian 13 install](ms-01-debian-13-install.md)
 - [MS-01 Ansible bootstrap](ms-01-ansible-bootstrap.md)

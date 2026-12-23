@@ -1,0 +1,90 @@
+---
+- name: Assert the doco-cd machine identity is configured
+  ansible.builtin.assert:
+    that:
+      - vault_doco_client_secret | default('', true) | length > 0
+      - >-
+        '<machine-identity-client-id>' not in
+        lookup('ansible.builtin.file', platform_compose_source_dir ~ '/doco-cd/compose.yaml')
+    fail_msg: >-
+      Create a machine identity in Infisical. Put its client secret in
+      vault_doco_client_secret in Ansible Vault, and its client ID in
+      src/platform/doco-cd/compose.yaml.
+    quiet: true
+
+- name: Inspect the Infisical container
+  community.docker.docker_container_info:
+    name: infisical
+  register: platform_infisical_backend
+  no_log: true
+
+- name: Assert Infisical is running
+  ansible.builtin.assert:
+    that:
+      - platform_infisical_backend.exists
+      - platform_infisical_backend.container.State.Running
+    fail_msg: Infisical is not running. Run `just infisical-ms01` first.
+    quiet: true
+
+- name: Create doco-cd directory
+  ansible.builtin.file:
+    path: "{{ platform_dir }}/doco-cd"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write doco-cd client secret from Ansible Vault
+  ansible.builtin.copy:
+    content: "{{ vault_doco_client_secret }}"
+    dest: "{{ platform_dir }}/doco-cd/client_secret"
+    owner: root
+    group: root
+    mode: "0600"
+  register: platform_doco_cd_client_secret
+  no_log: true
+
+- name: Create doco-cd data volume
+  community.docker.docker_volume:
+    name: doco-cd_data
+    state: present
+
+- name: Inspect the existing doco-cd container
+  community.docker.docker_host_info:
+    containers: true
+    containers_all: true
+    containers_filters:
+      label:
+        - com.docker.compose.project=doco-cd
+        - com.docker.compose.service=app
+  register: platform_doco_cd
+
+# doco-cd updates itself after the first install, so an existing container is
+# left alone to avoid downgrading it from an older checkout.
+- name: Copy doco-cd compose file
+  ansible.builtin.copy:
+    src: "{{ platform_compose_source_dir }}/doco-cd/compose.yaml"
+    dest: "{{ platform_dir }}/doco-cd/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+  when: platform_doco_cd.containers | length == 0
+
+- name: Install doco-cd and wait until it is healthy
+  community.docker.docker_compose_v2:
+    project_src: "{{ platform_dir }}/doco-cd"
+    wait: true
+    wait_timeout: 180
+  when: platform_doco_cd.containers | length == 0
+
+- name: Restart doco-cd to load a changed client secret # noqa: no-handler
+  ansible.builtin.command:
+    argv:
+      - docker
+      - restart
+      - "{{ item.Id }}"
+  changed_when: true
+  loop: "{{ platform_doco_cd.containers }}"
+  loop_control:
+    label: doco-cd
+  when: platform_doco_cd_client_secret is changed

@@ -1,0 +1,137 @@
+---
+- name: Assert Infisical bootstrap secrets are available
+  ansible.builtin.assert:
+    that:
+      - vault_infisical_env | default('', true) | length > 0
+    fail_msg: >-
+      vault_infisical_env is missing. Create inventory/group_vars/all/vault.yml
+      from vault.yml.example.
+    quiet: true
+
+- name: Check that Podman is running # noqa: command-instead-of-module
+  ansible.builtin.command: systemctl is-active podman.socket
+  register: platform_podman_socket
+  changed_when: false
+  failed_when: false
+
+- name: Assert the host step has been completed
+  ansible.builtin.assert:
+    that: platform_podman_socket.rc == 0
+    fail_msg: Podman is not running. Run `just ansible-ms01` first.
+    quiet: true
+
+- name: Back up an existing Infisical database
+  ansible.builtin.import_tasks: backup.yml
+
+# The Postgres 18 instance is replaced by a new, empty one on Postgres 19, so the
+# checks below only protect Postgres 19 and later.
+- name: Read the Postgres version of the existing database
+  ansible.builtin.set_fact:
+    platform_infisical_running_pg: >-
+      {{ platform_infisical_db.container.Config.Env | select('match', '^PG_MAJOR=')
+      | first | default('PG_MAJOR=0') | regex_replace('^PG_MAJOR=', '') }}
+  when: platform_infisical_db.exists | default(false)
+
+- name: Assert the Postgres major version is unchanged
+  ansible.builtin.assert:
+    that:
+      - >-
+        ('image: postgres:' ~ platform_infisical_running_pg ~ '.') in
+        lookup('ansible.builtin.file', platform_compose_source_dir ~ '/infisical/compose.yaml')
+    fail_msg: >-
+      A new Postgres major version starts with an empty database. Export the
+      data and import it into the new version first.
+    quiet: true
+  when: platform_infisical_running_pg | default(0) | int >= 19
+
+# A different key or database path would start Infisical without its secrets.
+- name: Assert vault values match the running Infisical
+  ansible.builtin.assert:
+    that:
+      - >-
+        (platform_infisical_backend.container.Config.Env
+        | select('match', '^' ~ item ~ '=') | first | default('')
+        | regex_replace('^[^=]+=', '')) in vault_infisical_env
+    fail_msg: "{{ item }} in vault_infisical_env differs from the running Infisical container."
+    quiet: true
+  loop:
+    - ENCRYPTION_KEY
+    - AUTH_SECRET
+    - POSTGRES_PASSWORD
+  when:
+    - platform_infisical_backend.exists | default(false)
+    - platform_infisical_running_pg | default(0) | int >= 19
+
+- name: Assert the running database uses the expected data directory
+  ansible.builtin.assert:
+    that:
+      - >-
+        platform_infisical_postgres_dir in
+        (platform_infisical_db.container.Mounts | map(attribute='Source') | list)
+    fail_msg: >-
+      The running infisical_db container does not store its data in
+      {{ platform_infisical_postgres_dir }}. Move the data before continuing.
+    quiet: true
+  when: platform_infisical_running_pg | default(0) | int >= 19
+
+- name: Create Infisical directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - "{{ platform_dir }}"
+    - "{{ platform_dir }}/infisical"
+
+# The containers set the ownership of their own data.
+- name: Create Infisical data directories # noqa: risky-file-permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+  loop:
+    - "{{ platform_infisical_postgres_dir }}"
+    - "{{ platform_infisical_redis_dir }}"
+
+- name: Copy Infisical compose file
+  ansible.builtin.copy:
+    src: "{{ platform_compose_source_dir }}/infisical/compose.yaml"
+    dest: "{{ platform_dir }}/infisical/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Write Infisical environment from Ansible Vault
+  ansible.builtin.copy:
+    content: "{{ vault_infisical_env }}"
+    dest: "{{ platform_dir }}/infisical/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Start Infisical and wait until it is healthy
+  community.docker.docker_compose_v2:
+    project_src: "{{ platform_dir }}/infisical"
+    wait: true
+    wait_timeout: 180
+
+- name: Read the Infisical container address
+  community.docker.docker_container_info:
+    name: infisical
+  register: platform_infisical_started
+  no_log: true
+
+- name: Explain the next step
+  ansible.builtin.debug:
+    msg:
+      - "Infisical is running. If doco-cd is not set up yet:"
+      - "1. Open a tunnel: ssh -N -L 8080:{{ platform_infisical_ip }}:8080 {{ ansible_user | default('william') }}@{{ ansible_host }}"
+      - "2. Go to http://localhost:8080, create your account and project, and add the secrets."
+      - "3. Create a machine identity named doco-cd with Universal Auth and read-only access to the project."
+      - "4. Put its client ID in src/platform/doco-cd/compose.yaml and merge that to main."
+      - "5. Put its client secret in vault_doco_client_secret: ansible-vault edit inventory/group_vars/all/vault.yml"
+      - "6. Run: just doco-cd-ms01"
+  vars:
+    platform_infisical_ip: "{{ platform_infisical_started.container.NetworkSettings.Networks.infisical_infisical.IPAddress }}"

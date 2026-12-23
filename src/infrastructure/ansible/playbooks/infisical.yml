@@ -1,0 +1,10 @@
+---
+- name: Deploy Infisical
+  hosts: homelab
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Deploy Infisical
+      ansible.builtin.import_role:
+        name: platform
+        tasks_from: infisical

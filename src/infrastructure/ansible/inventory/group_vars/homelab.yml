@@ -25,7 +25,7 @@ bootstrap_packages:
   - needrestart
   - unzip
 
-docker_install: true
+podman_install: true
 infisical_cli_install: true
 
 # NFS mounts.

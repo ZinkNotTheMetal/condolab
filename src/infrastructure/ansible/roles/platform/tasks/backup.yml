@@ -1,0 +1,43 @@
+---
+# Also runs before Docker is replaced, while the old containers still exist.
+- name: Check for a container engine socket
+  ansible.builtin.stat:
+    path: /run/docker.sock
+  register: platform_container_socket
+
+- name: Inspect the existing Infisical backend
+  community.docker.docker_container_info:
+    name: infisical
+  register: platform_infisical_backend
+  when: platform_container_socket.stat.exists
+  no_log: true
+
+- name: Inspect the existing Infisical database
+  community.docker.docker_container_info:
+    name: infisical_db
+  register: platform_infisical_db
+  when: platform_container_socket.stat.exists
+  no_log: true
+
+- name: Create Infisical backup directory
+  ansible.builtin.file:
+    path: "{{ platform_infisical_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Back up the Infisical database
+  ansible.builtin.shell:
+    cmd: |
+      set -euo pipefail
+      umask 077
+      backup="{{ platform_infisical_backup_dir }}/infisical-postgres-$(date -u +%Y%m%dT%H%M%SZ).dump"
+      docker exec infisical_db sh -c \
+        'pg_dump --username="$POSTGRES_USER" --format=custom "$POSTGRES_DB"' > "$backup.partial"
+      mv "$backup.partial" "$backup"
+    executable: /bin/bash
+  changed_when: false
+  when:
+    - platform_infisical_db.exists | default(false)
+    - platform_infisical_db.container.State.Running

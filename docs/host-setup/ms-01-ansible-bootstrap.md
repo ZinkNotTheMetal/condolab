@@ -31,7 +31,8 @@ The current bootstrap playbook is intentionally small. It currently:
 4. installs baseline packages
 5. mounts configured NFS shares
 6. installs an optional Z-Wave udev rule
-7. installs Docker on hosts that enable it
+7. installs Podman, with the Docker CLI and Compose, on hosts that enable it
+8. deploys Infisical and doco-cd
 
 This gives the host a clean baseline without trying to solve all application
 deployment concerns at once.
@@ -62,11 +63,11 @@ Confirm these values match the real host:
 
 Also review:
 
-- whether Docker should be enabled for the host
+- whether Podman should be enabled for the host
 - whether any NFS mounts should be present yet
 - whether the optional Z-Wave rule is needed
 
-For the current repo, Docker defaults are managed in:
+For the current repo, Podman defaults are managed in:
 
 - `src/infrastructure/ansible/inventory/group_vars/homelab.yml`
 
@@ -95,8 +96,11 @@ From the repository root:
 ```bash
 cd src/infrastructure/ansible
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook playbooks/bootstrap.yml
+ansible-playbook playbooks/bootstrap.yml --ask-become-pass --ask-vault-pass
 ```
+
+The platform role needs an encrypted vault file. Create it first with
+[Platform deployment](platform-deployment.md).
 
 ## Pre-flight checks
 
@@ -118,7 +122,7 @@ After the run:
 - baseline packages should be installed
 - configured package updates should be applied
 - optional NFS mounts should be present if enabled
-- Docker should be installed if enabled for the host
+- Podman should be installed if enabled for the host
 
 ## Validation after the run
 
@@ -127,10 +131,11 @@ Use these checks from the host as needed:
 ```bash
 hostnamectl
 timedatectl
-docker --version
+podman --version
+docker compose version
 infisical --version
 mount | grep nfs
-systemctl status docker
+systemctl status podman.socket podman-restart.service
 ```
 
 Run only the checks that apply to the features enabled for the host.
@@ -161,9 +166,9 @@ just ansible-ms01
 The Debian install guide includes `python3` because Ansible expects it on the
 target host.
 
-### Docker not installed
+### Podman not installed
 
-Check whether Docker is enabled for the host in group or host variables before
+Check whether Podman is enabled for the host in group or host variables before
 assuming the playbook failed.
 
 ### NFS mounts missing
@@ -202,6 +207,7 @@ challenge support.
 
 - [MS-01 Debian 13 install](ms-01-debian-13-install.md)
 - [Traefik Compose stack](traefik-compose-stack.md)
+- [Platform deployment](platform-deployment.md)
 - [Infisical Compose stack](infisical-compose-stack.md)
 - [Ansible implementation README](../../src/infrastructure/ansible/README.md)
 - [Dev container for Ansible](../developer/devcontainer-ansible.md)

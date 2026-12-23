@@ -1,0 +1,4 @@
+.env
+client_secret
+.vault-password
+src/infrastructure/ansible/inventory/group_vars/all/vault.yml

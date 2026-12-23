@@ -21,32 +21,15 @@ broader service rollout begins.
 
 ## Usage
 
-1. Copy `.env.example` to `.env`.
-2. Replace placeholder values with generated secrets and set `SITE_URL` to the
-   final Traefik-routed hostname, such as `https://secrets.zinkzone.tech`.
-3. If this is a fresh Postgres 18 deployment, ensure any previous database files
-   under `/condolab-data-zfs/databases/infisical/postgres` are removed before first
-   start.
-4. Ensure the external `ipvlan` Docker network already exists.
-5. Start the stack:
-
-```bash
-docker compose up -d
-```
-
-1. Verify:
-
-```bash
-docker compose ps
-docker compose logs -f backend
-```
+Ansible deploys this stack with `just infisical-ms01`. See
+[Platform deployment](../../../docs/host-setup/platform-deployment.md).
 
 ## Notes
 
-- keep the real `.env` local to the target host
+- the real `.env` is written from Ansible Vault to `/opt/condolab/infisical`
 - protect the file with restrictive permissions
 - back up the PostgreSQL data and the Infisical encryption material together
-- the Postgres 18 container expects its host mount at `/var/lib/postgresql`
+- Postgres 18 and later expect the host mount at `/var/lib/postgresql`
 - the `backend` service joins the external `docker_ipvlan` network so Traefik
   can reach it over the shared lab network while `db` and `redis` stay on the
   internal app network
