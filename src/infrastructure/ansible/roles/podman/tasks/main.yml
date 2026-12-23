@@ -69,7 +69,8 @@
     install_recommends: false
     state: present
 
-# Replaces a running Docker Engine, which stops all of its containers.
+# Replaces a running Docker Engine and deletes its containers, images, and
+# volumes. Data in host folders is kept.
 - name: Stop and disable Docker Engine
   ansible.builtin.systemd_service:
     name: "{{ item }}"
@@ -86,6 +87,31 @@
     chain: FORWARD
     policy: ACCEPT
   when: ansible_facts.services['docker.service'].state | default('stopped') == 'running'
+
+- name: Remove Docker Engine
+  ansible.builtin.apt:
+    name:
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-ce
+      - docker-ce-rootless-extras
+    state: absent
+    purge: true
+
+# Conflicts with containerd.io, so it is installed after Docker is removed.
+- name: Install the container runtime
+  ansible.builtin.apt:
+    name: runc
+    state: present
+
+- name: Delete Docker Engine data
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/docker
+    - /var/lib/containerd
+    - /var/lib/docker
 
 - name: Create group for API socket access
   ansible.builtin.group:
@@ -109,9 +135,19 @@
     group: root
     mode: '0755'
   loop:
+    - /etc/containers/containers.conf.d
     - /etc/containers/registries.conf.d
     - /etc/systemd/system/podman.socket.d
     - /etc/systemd/system/podman-restart.service.d
+
+# doco-cd cannot update itself with crun when it has a fixed container name.
+- name: Select the container runtime
+  ansible.builtin.copy:
+    src: runtime.conf
+    dest: /etc/containers/containers.conf.d/runtime.conf
+    owner: root
+    group: root
+    mode: '0644'
 
 - name: Use Docker Hub for short image names
   ansible.builtin.copy:
@@ -156,6 +192,26 @@
     name: podman.socket
     state: "{{ 'restarted' if podman_socket_config is changed else 'started' }}"
     enabled: true
+
+# Without this, podman shows only the containers of the current user.
+- name: Point the podman command at the system containers
+  ansible.builtin.copy:
+    content: |
+      export CONTAINER_HOST=unix:///run/docker.sock
+    dest: /etc/profile.d/podman.sh
+    owner: root
+    group: root
+    mode: '0644'
+
+# Traefik also has an ipvlan address. The higher metric makes it answer over
+# ipvlan, where its clients are.
+- name: Create the network shared by Traefik and the web apps
+  containers.podman.podman_network:
+    name: "{{ podman_proxy_network }}"
+    subnet: "{{ podman_proxy_subnet }}"
+    opt:
+      metric: 200
+    state: present
 
 - name: Assert Podman IPVLAN subnet is defined when enabled
   ansible.builtin.assert:

@@ -1,0 +1,3 @@
+name: searxng
+external_secrets:
+  SEARXNG_SECRET: "220542ec-fbad-4999-94f9-b493efec476b:prod:SEARXNG_SECRET"

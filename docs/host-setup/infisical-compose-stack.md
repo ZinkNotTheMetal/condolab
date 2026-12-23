@@ -16,7 +16,7 @@ The stack definition lives in:
 
 ## Included services
 
-- `backend` for Infisical
+- `app` for Infisical
 - `db` for PostgreSQL
 - `redis` for Redis
 
@@ -30,11 +30,11 @@ host. It holds every stored secret.
 
 ## Networking
 
-- `backend` joins the external `docker_ipvlan` network created by Ansible
+- `app` joins the external `proxy` network created by Ansible
 - `db` and `redis` remain on an internal Compose network so they are not exposed
   on the LAN
-- do not publish host ports for `backend`; Traefik terminates TLS and forwards
-  traffic over the shared `ipvlan` network
+- do not publish host ports for `app`; Traefik terminates TLS and forwards
+  traffic over the shared `proxy` network
 
 ## Notes
 
@@ -42,7 +42,6 @@ host. It holds every stored secret.
 - keep the Infisical encryption and auth secrets backed up outside the stack
 - back up PostgreSQL data before upgrades or major changes
 - the Postgres 18 container expects the host mount at `/var/lib/postgresql`
-- ensure the external `ipvlan` Docker network exists before first start
 - the default stack labels route Infisical as `https://secrets.zinkzone.tech`
 - if Pi-hole or another DNS server is used, point the chosen hostname at the
   Traefik `ipvlan` IP rather than the container IP

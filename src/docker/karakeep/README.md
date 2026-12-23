@@ -38,8 +38,8 @@ back to the container names KaraKeep expects:
 
 ```bash
 cp .env.example .env
-mkdir -p /condolab-data-zfs/docker/karakeep/data
-mkdir -p /condolab-data-zfs/docker/karakeep/meilisearch
+mkdir -p /condolab-data-zfs/apps/karakeep/data
+mkdir -p /condolab-data-zfs/apps/karakeep/meilisearch
 docker compose up -d
 docker compose ps
 docker compose logs -f web

@@ -10,45 +10,25 @@ one local search backend later.
 
 ## Stack location
 
-- `src/docker/searxng/`
+- `src/apps/searxng/`
 
 ## Included behavior
 
 - runs SearXNG behind Traefik as `https://search.zinkzone.tech`
 - uses Valkey for cache support and future limiter support
-- stores SearXNG cache under `/condolab-data-zfs/docker/searxng/cache`
-- stores Valkey data under `/condolab-data-zfs/docker/searxng/valkey`
-- joins the shared `ipvlan` Docker network for Traefik routing
+- stores SearXNG cache under `/condolab-data-zfs/apps/searxng/cache`
+- stores Valkey data under `/condolab-data-zfs/apps/searxng/valkey`
+- joins the shared `proxy` network for Traefik routing
 
-## Setup flow
+## Deployment
 
-1. Confirm the Traefik stack is healthy.
-2. Copy `src/docker/searxng/.env.example` to `src/docker/searxng/.env`.
-3. Replace the placeholder `secret_key` in `src/docker/searxng/settings.yml`.
-4. Ensure the external `ipvlan` Docker network already exists.
-5. Create the local storage directories.
-6. Start the stack from `src/docker/searxng/`.
-7. Verify SearXNG loads through Traefik and test a few engines from a trusted
-   client.
-
-## Basic commands
-
-From `src/docker/searxng/`:
-
-```bash
-cp .env.example .env
-openssl rand -hex 32
-mkdir -p /condolab-data-zfs/docker/searxng/cache
-mkdir -p /condolab-data-zfs/docker/searxng/valkey
-docker compose up -d
-docker compose ps
-docker compose logs -f searxng
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## Configuration notes
 
-- set `SEARXNG_BASE_URL` in `.env` to the final routed hostname
-- replace `ultrasecretkey` in `settings.yml` before first start
+- `SEARXNG_BASE_URL` in `compose.yaml` is the final routed hostname
+- `SEARXNG_SECRET` comes from Infisical. Generate it with `openssl rand -hex 32`
 - keep `server.limiter` off while the service remains private-only
 - turn `server.limiter` on before exposing the service outside trusted clients
 

@@ -12,7 +12,7 @@ can point friendly service names at one HTTPS endpoint on the lab network.
 
 The stack definition lives in:
 
-- `src/docker/traefik/`
+- `src/apps/traefik/`
 
 ## Included behavior
 
@@ -21,43 +21,13 @@ The stack definition lives in:
 - enables TLS on the `websecure` entrypoint
 - discovers opted-in Docker workloads only
 - provides a shared `security-headers@file` middleware for routed apps
-- attaches Traefik to the shared `ipvlan` network used for lab-visible access
+- has the address `192.168.200.200` on the `ipvlan` network, and reaches the apps
+  over the shared `proxy` network
 
-## Setup flow
+## Deployment
 
-1. Ensure the shared external `ipvlan` Docker network already exists on the
-   target host.
-2. Create the ACME storage file on the host and lock down its permissions.
-3. Store `CF_TRAEFIK_API_TOKEN` and `ACME_TRAEFIK_EMAIL` in Infisical.
-4. Start the stack from `src/docker/traefik/` with `infisical run`.
-5. Confirm Traefik is healthy before attaching other app stacks.
-6. Update each app stack to join the `ipvlan` network and add Traefik labels.
-
-## Basic commands
-
-From `src/docker/traefik/`:
-
-```bash
-just init-traefik-acme
-infisical run --domain=https://secrets.zinkzone.tech \
-  --env=prod -- docker compose up -d
-docker compose ps
-docker compose logs -f traefik
-```
-
-## Recover from a bad ACME mount
-
-If Traefik fails with `not a directory` while mounting `acme.json`, the host path
-was created as a directory instead of the ACME storage file. Remove the stale
-container and bad path before recreating the stack:
-
-```bash
-docker rm core_traefik_edge
-sudo rm -rf /condolab-data-zfs/docker/traefik/certs/acme.json
-just init-traefik-acme
-infisical run --domain=https://secrets.zinkzone.tech \
-  --env=prod -- docker compose up -d --force-recreate
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../../src/apps/README.md).
 
 ## TLS note
 
@@ -70,19 +40,6 @@ The resolver now lives in Traefik's static `traefik.yaml` configuration instead
 of CLI flags so startup logs clearly show whether the `cloudflare` resolver was
 loaded.
 
-If you use self-hosted Infisical for secret injection, point the CLI at the
-local instance before starting the stack:
-
-```bash
-infisical login --domain=https://secrets.zinkzone.tech
-infisical init
-```
-
-Run `infisical init` from `src/docker/traefik/` so the CLI ties that directory
-to the Traefik secret context before you use `infisical run`.
-
-For automation, use `infisical run` with a machine identity or service token.
-
 Store these secrets in Infisical:
 
 - `CF_TRAEFIK_API_TOKEN` for Cloudflare DNS updates
@@ -92,7 +49,7 @@ Store these secrets in Infisical:
 
 Each app stack should:
 
-- join the external `ipvlan` network
+- join the external `proxy` network
 - keep internal-only services on a private app network
 - opt in with `traefik.enable=true`
 - define a host rule that matches the intended DNS record

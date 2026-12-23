@@ -14,7 +14,7 @@
 
 - name: Inspect the Infisical container
   community.docker.docker_container_info:
-    name: infisical
+    name: infisical-app
   register: platform_infisical_backend
   no_log: true
 

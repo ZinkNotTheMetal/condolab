@@ -17,26 +17,13 @@ as a clean backend for future AI search workflows.
 ## Files
 
 - `compose.yaml`
-- `.env.example`
+- `.doco-cd.yml`
 - `settings.yml`
 
 ## Usage
 
-1. Copy `.env.example` to `.env`.
-2. Replace the placeholder `secret_key` in `settings.yml`.
-3. Ensure the external Docker `ipvlan` network already exists.
-4. Create the local data paths.
-5. Start the stack.
-
-```bash
-cp .env.example .env
-openssl rand -hex 32
-mkdir -p /condolab-data-zfs/docker/searxng/cache
-mkdir -p /condolab-data-zfs/docker/searxng/valkey
-docker compose up -d
-docker compose ps
-docker compose logs -f searxng
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../README.md).
 
 ## Service URL
 
@@ -46,7 +33,7 @@ docker compose logs -f searxng
 
 - this stack assumes a private lab-first deployment, so `server.limiter` stays
   off until you expose the service beyond trusted clients
-- SearXNG joins the shared `ipvlan` network for Traefik routing while Valkey
+- SearXNG joins the shared `proxy` network for Traefik routing while Valkey
   stays private to the stack
 - centralized logs will flow into Loki automatically through the host collector
 - `image_proxy` stays on so search result image loads do not hand your client IP

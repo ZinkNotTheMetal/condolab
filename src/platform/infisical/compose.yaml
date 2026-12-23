@@ -1,9 +1,9 @@
 name: infisical
 
 services:
-  backend:
+  app:
     image: infisical/infisical:v0.167.29
-    container_name: infisical
+    container_name: infisical-app
     restart: unless-stopped
     depends_on:
       db:
@@ -26,7 +26,6 @@ services:
       start_period: 60s
     labels:
       - traefik.enable=true
-      - traefik.docker.network=ipvlan
       - traefik.http.routers.infisical.rule=Host(`secrets.zinkzone.tech`)
       - traefik.http.routers.infisical.entrypoints=websecure
       - traefik.http.routers.infisical.tls=true
@@ -34,15 +33,14 @@ services:
       - traefik.http.routers.infisical.service=infisical
       - traefik.http.services.infisical.loadbalancer.server.port=8080
     networks:
-      # Podman does not resolve internet names on internal or ipvlan networks.
-      # The license check needs them.
-      default:
+      # The license check needs the internet, which the internal network blocks.
+      proxy:
       infisical:
-      docker_ipvlan:
-        ipv4_address: 192.168.200.201
+        aliases:
+          - infisical
   db:
     image: postgres:19.0-alpine
-    container_name: infisical_db
+    container_name: infisical-db
     restart: unless-stopped
     env_file:
       - .env
@@ -59,7 +57,7 @@ services:
       - infisical
   redis:
     image: redis:8.12.2-alpine
-    container_name: infisical_redis
+    container_name: infisical-redis
     restart: unless-stopped
     command:
       - redis-server
@@ -79,6 +77,5 @@ services:
 networks:
   infisical:
     internal: true
-  docker_ipvlan:
+  proxy:
     external: true
-    name: ipvlan

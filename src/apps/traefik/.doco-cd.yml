@@ -1,0 +1,4 @@
+name: traefik
+external_secrets:
+  ACME_TRAEFIK_EMAIL: "220542ec-fbad-4999-94f9-b493efec476b:prod:ACME_TRAEFIK_EMAIL"
+  CF_TRAEFIK_API_TOKEN: "220542ec-fbad-4999-94f9-b493efec476b:prod:CF_TRAEFIK_API_TOKEN"

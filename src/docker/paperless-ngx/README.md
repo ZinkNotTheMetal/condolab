@@ -20,8 +20,8 @@ tools index them.
 ```bash
 cp .env.example .env
 chmod 600 .env
-mkdir -p /condolab-data-zfs/docker/paperless-ngx/data
-mkdir -p /condolab-data-zfs/docker/paperless-ngx/redis
+mkdir -p /condolab-data-zfs/apps/paperless-ngx/data
+mkdir -p /condolab-data-zfs/apps/paperless-ngx/redis
 mkdir -p /condolab-data-zfs/databases/paperless-ngx/postgres
 mkdir -p /mnt/Files/condolab/documents/paperless/consume
 mkdir -p /mnt/Files/condolab/documents/paperless/media

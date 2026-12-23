@@ -34,54 +34,29 @@ Avoid:
 - `docker-server`
 - `newhost`
 
-## Docker Compose project names
+## Compose stacks
 
-- use lowercase hyphenated names
-- separate project by function denoted by underscore `{project}_{service}`
-- keep project names stable even if the implementation changes internally
-- treat the project name as the stack or deployment boundary
+Use lowercase names with hyphens everywhere. Do not use underscores.
 
-Examples:
+| Item | Rule | Example |
+| --- | --- | --- |
+| Folder, project, and data folder | `<app>` | `searxng` |
+| Main container | `<app>-app` | `searxng-app` |
+| Other containers | `<app>-<service>` | `searxng-valkey` |
+| Containers in a group of apps | `<group>-<service>` | `media-sonarr` |
 
-- `core_traefik`
-- `media_jellyfin`
-- `smart-home_home-assistant`
-- `utility_uptime-kuma`
+- set `container_name` on every service
+- call the main service `app` in the Compose file
+- do not add a category prefix or a suffix such as `_ui` or `_api`
+- keep project names stable, because the project is the deployment boundary
 
-## Container names
+## Storage paths
 
-- prefer the Compose-managed naming unless a fixed name is required
-- if a fixed name is required, use `{project}_{service}_{purpose}`
-- do not use personal initials or temporary migration labels
-
-This keeps the deployment boundary and the service role easy to scan at a
-glance.
-
-Examples:
-
-- `core_traefik_api`
-- `media_jellyfin_ui`
-- `utility_postgres_worker`
-
-Example pattern:
-
-- project: `core-traefik`
-- service: `traefik`
-- purpose/container: `worker`
-
-## Storage paths and service directories
-
-- use stable top-level paths tied to purpose, not implementation history
-- use one directory per service under the relevant area
-- keep service directory names aligned with stack and service names
-
-Recommended examples:
-
-- `/condolab-data-zfs/stacks/core/traefik`
-- `/condolab-data-zfs/stacks/media/jellyfin`
-- `/condolab-data-zfs/stacks/home/home-assistant`
-- `/condolab-data-zfs/databases/postgres`
-- `/condolab-data-zfs/backups/postgres`
+| Data | Path |
+| --- | --- |
+| App data | `/condolab-data-zfs/apps/<app>/` |
+| Databases | `/condolab-data-zfs/databases/<app>/` |
+| Backups | `/condolab-data-zfs/backups/<app>/` |
 
 ## Networks, VLANs, and subnets
 

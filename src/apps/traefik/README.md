@@ -23,22 +23,9 @@ service can publish itself with labels instead of bespoke proxy files.
 
 ## Usage
 
-1. Ensure the external Docker `ipvlan` network already exists on the target host.
-2. Create the ACME storage file on the host.
-3. Start the stack with Infisical-provided secrets:
-
-```bash
-just init-traefik-acme
-infisical run --domain=https://secrets.zinkzone.tech \
-  --env=prod -- docker compose up -d
-```
-
-1. Verify:
-
-```bash
-docker compose ps
-docker compose logs -f traefik
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../README.md). On a new host, create an
+empty `/condolab-data-zfs/apps/traefik/acme/acme.json` with mode `600` first.
 
 ## Notes
 
@@ -49,34 +36,18 @@ docker compose logs -f traefik
   them in with labels.
 - The Docker socket is mounted read-only because Traefik needs discovery, not
   container control.
-- Traefik is attached directly to the shared `ipvlan` network so Pi-hole can
+- Traefik is attached to the `ipvlan` network so Pi-hole can
   point friendly names at the Traefik LAN IP.
 - Traefik maps the Infisical secret `CF_TRAEFIK_API_TOKEN` into the Cloudflare
   environment variable the ACME provider expects.
-- Future app stacks should join the external `ipvlan` network and set
+- Future app stacks should join the external `proxy` network and set
   `traefik.enable=true` plus the matching router labels.
-
-## Recover from a bad ACME mount
-
-If Docker reports that `/condolab-data-zfs/docker/traefik/certs/acme.json` is not a
-directory, an older Compose path likely caused Docker to create the file path as
-a directory. Remove the bad container and stale directory, then recreate the
-stack with the current Compose file:
-
-```bash
-docker rm core_traefik_edge
-sudo rm -rf /condolab-data-zfs/docker/traefik/certs/acme.json
-just init-traefik-acme
-infisical run --domain=https://secrets.zinkzone.tech \
-  --env=prod -- docker compose up -d --force-recreate
-```
 
 ## Example app labels
 
 ```yaml
 labels:
   - traefik.enable=true
-  - traefik.docker.network=ipvlan
   - traefik.http.routers.app.rule=Host(`app.home.arpa`)
   - traefik.http.routers.app.entrypoints=websecure
   - traefik.http.routers.app.tls=true
