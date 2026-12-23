@@ -1,0 +1,48 @@
+name: plex
+
+services:
+  app:
+    image: lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls339
+    container_name: plex-app
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Chicago
+      VERSION: docker
+    group_add:
+      - "44" # video
+      - "992" # render
+    devices:
+      - /dev/dri:/dev/dri
+    ports:
+      - "32400:32400"
+    volumes:
+      - /condolab-data-zfs/apps/plex/config:/config
+      - /condolab-data-zfs/apps/plex/transcode:/transcode
+      - /mnt/Media/Movies:/data/movies:ro
+      - /mnt/Media/TV Shows:/data/tv:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.plex.rule=Host(`plex.zinkzone.tech`)
+      - traefik.http.routers.plex.entrypoints=websecure
+      - traefik.http.routers.plex.tls=true
+      - traefik.http.routers.plex.middlewares=security-headers@file
+      - traefik.http.services.plex.loadbalancer.server.port=32400
+    networks:
+      proxy:
+      ipvlan:
+        # Seerr is configured with this address.
+        ipv4_address: 192.168.200.12
+
+networks:
+  proxy:
+    external: true
+  ipvlan:
+    external: true

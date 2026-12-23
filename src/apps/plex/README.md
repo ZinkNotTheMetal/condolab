@@ -17,32 +17,12 @@ host only for Plex configuration and temporary transcode files.
 ## Files
 
 - `compose.yaml`
-- `.env.example`
+- `.doco-cd.yml`
 
 ## Usage
 
-1. Copy `.env.example` to `.env`.
-2. Set the correct `PUID`, `PGID`, `VIDEO_GID`, `RENDER_GID`, and optional
-   `PLEX_CLAIM` token.
-3. Create the local config and transcode paths:
-
-```bash
-mkdir -p /condolab-data-zfs/apps/plex/config
-mkdir -p /condolab-data-zfs/apps/plex/transcode
-```
-
-1. Start the stack:
-
-```bash
-docker compose up -d
-```
-
-1. Verify:
-
-```bash
-docker compose ps
-docker compose logs -f plex
-```
+`doco-cd` deploys this stack when a change is merged to `main`. See
+[Apps](../README.md).
 
 ## Media paths
 

@@ -28,10 +28,28 @@ Folder, project, and data folder share the app name. Containers are
 - `proxy` connects Traefik to every app with a web page. Apps on it can reach
   each other by container name, such as `http://searxng-app:8080`.
 - `default` is private to one app. Databases and caches stay there.
-- `ipvlan` gives a container its own address on `192.168.200.0/24`. Only Traefik
-  uses it, at `192.168.200.200`.
+- `ipvlan` gives a container its own address on `192.168.200.0/24`, so you can
+  open it directly without Traefik. Podman does not resolve container names on
+  it, and containers cannot reach the MS-01 itself over it.
 - Do not set `internal: true` on a network of a container that needs the
   internet. Podman does not resolve internet names there.
 
-To publish an app, join `proxy` and add the Traefik labels. See
+To publish an app, join `proxy` and `ipvlan`, pick a free address, and add the
+Traefik labels. See
 [Traefik](traefik/README.md).
+
+If an app also has a private network, set `metric: "200"` on that network as in
+[SearXNG](searxng/compose.yaml). Otherwise its own address does not answer.
+
+| Address | App |
+| --- | --- |
+| `http://192.168.200.9:8191` | FlareSolverr |
+| `http://192.168.200.11:8989` | Sonarr |
+| `http://192.168.200.12:32400` | Plex |
+| `http://192.168.200.13:9696` | Prowlarr |
+| `http://192.168.200.14:5055` | Seerr |
+| `http://192.168.200.15:7878` | Radarr |
+| `http://192.168.200.16:8080` | SearXNG |
+| `https://192.168.200.200` | Traefik |
+| `http://192.168.200.201:8080` | Infisical |
+| `http://192.168.0.7:8080` | qBittorrent |

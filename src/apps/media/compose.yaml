@@ -1,114 +1,151 @@
-name: media-suite
+name: media
 
 services:
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
-    container_name: media_sonarr_ui
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls10
+    container_name: media-sonarr
     restart: unless-stopped
     environment:
-      PUID: ${PUID:-1000}
-      PGID: ${PGID:-1000}
-      TZ: ${TZ:-America/Chicago}
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Chicago
     volumes:
       - /condolab-data-zfs/apps/media/sonarr/config:/config
       - /mnt/Media/TV Shows:/data/tv
       - /mnt/Files/Torrent-Data:/downloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8989/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     labels:
       - traefik.enable=true
-      - traefik.docker.network=ipvlan
       - traefik.http.routers.sonarr.rule=Host(`sonarr.zinkzone.tech`)
       - traefik.http.routers.sonarr.entrypoints=websecure
       - traefik.http.routers.sonarr.tls=true
       - traefik.http.routers.sonarr.middlewares=security-headers@file
       - traefik.http.services.sonarr.loadbalancer.server.port=8989
     networks:
-      - docker_ipvlan
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.11
 
   radarr:
-    image: lscr.io/linuxserver/radarr:latest
-    container_name: media_radarr_ui
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls331
+    container_name: media-radarr
     restart: unless-stopped
     environment:
-      PUID: ${PUID:-1000}
-      PGID: ${PGID:-1000}
-      TZ: ${TZ:-America/Chicago}
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Chicago
     volumes:
       - /condolab-data-zfs/apps/media/radarr/config:/config
       - /mnt/Media/Movies:/data/movies
       - /mnt/Files/Torrent-Data:/downloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     labels:
       - traefik.enable=true
-      - traefik.docker.network=ipvlan
       - traefik.http.routers.radarr.rule=Host(`radarr.zinkzone.tech`)
       - traefik.http.routers.radarr.entrypoints=websecure
       - traefik.http.routers.radarr.tls=true
       - traefik.http.routers.radarr.middlewares=security-headers@file
       - traefik.http.services.radarr.loadbalancer.server.port=7878
     networks:
-      - docker_ipvlan
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.15
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
-    container_name: media_prowlarr_ui
+    image: lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174
+    container_name: media-prowlarr
     restart: unless-stopped
-    environment:
-      PUID: ${PUID:-1000}
-      PGID: ${PGID:-1000}
-      TZ: ${TZ:-America/Chicago}
-    volumes:
-      - /condolab-data-zfs/apps/media/prowlarr/config:/config
     depends_on:
       flaresolverr:
-        condition: service_started
+        condition: service_healthy
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Chicago
+    volumes:
+      - /condolab-data-zfs/apps/media/prowlarr/config:/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     labels:
       - traefik.enable=true
-      - traefik.docker.network=ipvlan
       - traefik.http.routers.prowlarr.rule=Host(`prowlarr.zinkzone.tech`)
       - traefik.http.routers.prowlarr.entrypoints=websecure
       - traefik.http.routers.prowlarr.tls=true
       - traefik.http.routers.prowlarr.middlewares=security-headers@file
       - traefik.http.services.prowlarr.loadbalancer.server.port=9696
     networks:
-      - docker_ipvlan
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.13
 
   flaresolverr:
-    image: ghcr.io/flaresolverr/flaresolverr:latest
-    container_name: media_flaresolverr_api
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+    container_name: media-flaresolverr
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-America/Chicago}
+      TZ: America/Chicago
       LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8191/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     networks:
-      docker_ipvlan:
+      proxy:
+      ipvlan:
+        # Prowlarr is configured with this address.
         ipv4_address: 192.168.200.9
 
   seerr:
-    image: ghcr.io/seerr-team/seerr:latest
-    container_name: media_seerr_ui
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: media-seerr
     init: true
     restart: unless-stopped
-    environment:
-      TZ: ${TZ:-America/Chicago}
-      LOG_LEVEL: info
-    volumes:
-      - /condolab-data-zfs/apps/media/overseerr/config:/app/config
     depends_on:
       sonarr:
-        condition: service_started
+        condition: service_healthy
       radarr:
-        condition: service_started
+        condition: service_healthy
+    environment:
+      TZ: America/Chicago
+      LOG_LEVEL: info
+    volumes:
+      - /condolab-data-zfs/apps/media/seerr/config:/app/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5055/api/v1/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     labels:
       - traefik.enable=true
-      - traefik.docker.network=ipvlan
       - traefik.http.routers.seerr.rule=Host(`seerr.zinkzone.tech`)
       - traefik.http.routers.seerr.entrypoints=websecure
       - traefik.http.routers.seerr.tls=true
       - traefik.http.routers.seerr.middlewares=security-headers@file
       - traefik.http.services.seerr.loadbalancer.server.port=5055
     networks:
-      - docker_ipvlan
+      proxy:
+      ipvlan:
+        ipv4_address: 192.168.200.14
 
 networks:
-  docker_ipvlan:
+  proxy:
     external: true
-    name: ipvlan
+  ipvlan:
+    external: true
