@@ -23,6 +23,7 @@ The stack definition lives in:
 - `node-exporter` for host metrics
 - `cadvisor` for container metrics
 - `dozzle` for quick live container log inspection
+- `garmin` to copy Garmin Connect data into its own Postgres, `garmin-db`
 
 ## Deployment
 
@@ -67,6 +68,48 @@ Grafana auto-loads an **MS01 Overview** dashboard that includes:
 - top Docker containers by CPU and memory
 - warning and error log volume over time
 - a logs panel you can open and inspect directly for warning and error events
+
+## Garmin
+
+[Garmin Grafana](https://github.com/arpanghosh8453/garmin-grafana) checks Garmin
+Connect every five minutes and saves new data. Grafana shows it in **Garmin Stats**
+and **Garmin Strength Training Dashboard**, in metric units.
+
+It signs in with the Garmin account through an unofficial route, so a change at
+Garmin can break it. The login token gives access to the account. It is only in
+`/condolab-data-zfs/apps/monitoring/garmin` on the MS-01 and lasts up to a year.
+
+Before the first deployment:
+
+1. Add `GARMIN_CONNECT_USERNAME`, `GARMIN_CONNECT_PASSWORD`, and
+   `GARMIN_POSTGRES_PASSWORD` to the `apps` project in Infisical, under Production.
+   The last one is a new password for the database.
+2. Create the token folder on the MS-01:
+
+   ```bash
+   sudo install -d -m 700 -o 1000 -g 1000 /condolab-data-zfs/apps/monitoring/garmin
+   ```
+
+The container signs in once when it starts without a token. If Garmin wants a
+two-factor code, or the token expires, sign in on the MS-01:
+
+```bash
+podman exec -it monitoring-garmin python login.py
+```
+
+The first run loads the last seven days. To load older data, set a start date. It
+takes at least five seconds per day of data and can run next to the normal updates:
+
+```bash
+podman exec -d -e MANUAL_START_DATE=2026-01-01 monitoring-garmin python garmin_grafana/garmin_fetch.py
+```
+
+Garmin archives minute-by-minute data after six months, so older days only have
+daily totals and activities.
+
+The dashboards are copies from version 0.6.0. Renovate updates the container but not
+these files. Training readiness, training status, endurance score, and hill score
+are saved too, but have no panels yet.
 
 ## Access pattern
 

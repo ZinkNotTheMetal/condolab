@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: Garmin
+    uid: garmin_postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: monitoring-garmin-db:5432
+    user: garmin
+    isDefault: false
+    editable: false
+    secureJsonData:
+      password: $GARMIN_POSTGRES_PASSWORD
+    jsonData:
+      database: garmin
+      sslmode: disable

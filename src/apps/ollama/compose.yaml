@@ -9,6 +9,8 @@ services:
       # Vulkan is on by default in current images; the iGPU must be opted into
       # explicitly or Ollama drops it during device discovery.
       OLLAMA_IGPU_ENABLE: "1"
+      # The default is the largest a model supports, which can take 40 GB of memory.
+      OLLAMA_CONTEXT_LENGTH: "32768"
     devices:
       - /dev/dri:/dev/dri
     volumes:

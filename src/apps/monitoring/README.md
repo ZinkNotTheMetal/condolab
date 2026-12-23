@@ -12,6 +12,7 @@ Centralized logging and metrics stack for the condo lab.
 - `cadvisor` for container CPU, memory, filesystem, and network metrics
 - `dozzle` for fast operator log inspection from the Docker socket
 - `intel-gpu-exporter` for Intel iGPU metrics
+- `garmin` and `garmin-db` for Garmin health and training data
 
 ## Why
 
