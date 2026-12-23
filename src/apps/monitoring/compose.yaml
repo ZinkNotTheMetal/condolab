@@ -2,7 +2,7 @@ name: monitoring
 
 services:
   loki:
-    image: docker.io/grafana/loki:3.7.11
+    image: docker.io/grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
     container_name: monitoring-loki
     restart: unless-stopped
     healthcheck:
@@ -19,7 +19,7 @@ services:
       - /condolab-data-zfs/apps/monitoring/loki:/loki
 
   intel-gpu-exporter:
-    image: ghcr.io/clambin/intel-gpu-exporter:0.7.4
+    image: ghcr.io/clambin/intel-gpu-exporter:0.7.4@sha256:d78761fef018834c759db154fe9dcf3dd9db5974703fa50ca21f6abc35221be1
     container_name: monitoring-intel-gpu-exporter
     restart: unless-stopped
     healthcheck:
@@ -35,7 +35,7 @@ services:
     command: ["--prom.addr", ":9100"]
 
   prometheus:
-    image: docker.io/prom/prometheus:v3.17.0
+    image: docker.io/prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     container_name: monitoring-prometheus
     restart: unless-stopped
     healthcheck:
@@ -53,7 +53,7 @@ services:
       - /condolab-data-zfs/apps/monitoring/prometheus:/prometheus
 
   grafana:
-    image: docker.io/grafana/grafana:13.4.1
+    image: docker.io/grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
     container_name: monitoring-grafana
     restart: unless-stopped
     healthcheck:
@@ -85,7 +85,7 @@ services:
         ipv4_address: 192.168.200.17
 
   dozzle:
-    image: docker.io/amir20/dozzle:v11.6.5
+    image: docker.io/amir20/dozzle:v11.6.5@sha256:bfde342a8916fcba51c8cd78b6c695c93f6dc467155563c7b46c0b334caa1d4a
     container_name: monitoring-dozzle
     restart: unless-stopped
     healthcheck:
@@ -114,7 +114,7 @@ services:
         ipv4_address: 192.168.200.18
 
   alloy:
-    image: docker.io/grafana/alloy:v1.23.0
+    image: docker.io/grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     container_name: monitoring-alloy
     restart: unless-stopped
     healthcheck:
@@ -135,7 +135,7 @@ services:
         condition: service_healthy
 
   node-exporter:
-    image: quay.io/prometheus/node-exporter:v1.13.1
+    image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     container_name: monitoring-node-exporter
     restart: unless-stopped
     healthcheck:
@@ -151,7 +151,7 @@ services:
       - /:/host:ro,rslave
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:0.61.1
+    image: ghcr.io/google/cadvisor:0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
     container_name: monitoring-cadvisor
     restart: unless-stopped
     healthcheck:

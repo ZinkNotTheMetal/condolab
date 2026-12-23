@@ -47,9 +47,12 @@ install it prints a temporary password at every start until you set one:
 
 ## Notes
 
-- qBittorrent shares the network of Gluetun, so it has no connection without the
-  VPN
-- the Traefik labels are on Gluetun for the same reason
+- `qbittorrent-network` does nothing except hold the network that Gluetun and
+  qBittorrent share. Podman cannot replace a container while another one uses its
+  network, so without it every Gluetun update would fail
+- the port and Traefik labels are on `qbittorrent-network` for the same reason
+- the Gluetun firewall stays active while Gluetun is replaced, so qBittorrent has
+  no connection without the VPN
 
 ## Troubleshooting
 
@@ -62,14 +65,8 @@ install it prints a temporary password at every start until you set one:
     -providers "private internet access"
   ```
 
-- **doco-cd reports `has dependent containers`:** Podman cannot replace Gluetun
-  while qBittorrent uses its network. This happens on every Gluetun update.
-  Remove both, and doco-cd creates them again:
-
-  ```bash
-  docker rm -f qbittorrent-app
-  docker rm -f qbittorrent-gluetun
-  ```
+- **No connection after `qbittorrent-network` restarted:** the other two still
+  use the old network. Restart `qbittorrent-gluetun`, then `qbittorrent-app`.
 
 ## Related docs
 

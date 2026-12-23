@@ -17,6 +17,11 @@ Do not use `.env` files. They are not in Git, so `doco-cd` cannot see them.
 Deleting a folder removes the containers of that app. Data in
 `/condolab-data-zfs` is kept.
 
+## Updates
+
+Renovate opens a pull request for each new version. See
+[Container updates](../../docs/host-setup/container-updates.md).
+
 ## Names
 
 Folder, project, and data folder share the app name. Containers are
