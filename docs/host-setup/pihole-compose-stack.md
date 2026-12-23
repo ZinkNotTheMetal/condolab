@@ -8,6 +8,7 @@ it there from the MS-01 over SSH.
 
 - `src/apps/pihole/compose.yaml`
 - `src/apps/pihole/.doco-cd.yml`, where `context: dns-server` selects the Pi
+- `src/apps/traefik/config/dynamic/pihole.yaml`, the route for the web page
 
 Settings in the Compose file cannot be changed on the web page. The blocklists
 are stored in `/opt/condolab/pihole` on the Pi.
@@ -64,7 +65,8 @@ dig +short @192.168.0.111 googleads.g.doubleclick.net   # 0.0.0.0
 dig +short @192.168.0.111 search.zinkzone.tech          # 192.168.200.200
 ```
 
-The web page is `http://192.168.0.111/admin`.
+The web page is `https://pihole.zinkzone.tech`. If Traefik or DNS is down, use
+`http://192.168.0.111/admin`.
 
 ## Recover
 
