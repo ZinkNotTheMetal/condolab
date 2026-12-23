@@ -41,9 +41,17 @@ trust-ms01-host-key:
     @chmod 600 "$HOME/.ssh/known_hosts"
     @host="$(just ms01-host)" && (ssh-keygen -F "$host" >/dev/null || ssh-keyscan -H "$host" >> "$HOME/.ssh/known_hosts")
 
-# Run the bootstrap playbook for the ms01 host.
-ansible-ms01: trust-ms01-host-key
-    @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/bootstrap.yml --limit ms01-01 --ask-become-pass
+# Step 1: set up the ms01 host and Podman.
+ansible-ms01: (_playbook-ms01 "bootstrap")
+
+# Step 2: deploy or update Infisical, then print how to set up doco-cd.
+infisical-ms01: (_playbook-ms01 "infisical")
+
+# Step 3: install doco-cd, once its machine identity exists in Infisical.
+doco-cd-ms01: (_playbook-ms01 "doco-cd")
+
+_playbook-ms01 playbook: trust-ms01-host-key
+    @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/{{playbook}}.yml --limit ms01-01 --ask-become-pass --ask-vault-pass
 
 # Install a local public key for passwordless SSH to MS01.
 copy-ssh-id-ms01 user=ms01_user pubkey=ms01_pubkey:

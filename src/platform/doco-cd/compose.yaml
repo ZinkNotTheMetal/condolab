@@ -1,0 +1,52 @@
+name: doco-cd
+
+services:
+  app:
+    image: ghcr.io/kimdre/doco-cd:0.144.0@sha256:29cb8691c16df8a65fb1248ae6dafe901dfeb4c68ff889a00321b298997e455e
+    # No container_name: updates start the new container next to the old one.
+    # The method used for fixed names does not work on Podman.
+    restart: unless-stopped
+    environment:
+      TZ: America/Chicago
+      # Podman does not let a container without capabilities bind port 80.
+      HTTP_PORT: "8080"
+      SELF_UPDATE_ENABLED: "true"
+      SECRET_PROVIDER: infisical
+      # Internal address: the public hostname needs Traefik, which needs secrets
+      # from Infisical.
+      SECRET_PROVIDER_SITE_URL: http://infisical:8080
+      SECRET_PROVIDER_CLIENT_ID: <machine-identity-client-id>
+      SECRET_PROVIDER_CLIENT_SECRET_FILE: /run/secrets/infisical
+      POLL_CONFIG: |
+        - url: https://github.com/ZinkNotTheMetal/condolab.git
+          reference: main
+          interval: 180
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+      # Absolute path: doco-cd redeploys this file from its own checkout.
+      - /opt/condolab/doco-cd/client_secret:/run/secrets/infisical:ro
+    # Podman ignores the healthcheck built into the image, so it is set here.
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - default
+      - infisical
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  infisical:
+    external: true
+    name: infisical_infisical
+
+volumes:
+  data:
+    external: true
+    name: doco-cd_data

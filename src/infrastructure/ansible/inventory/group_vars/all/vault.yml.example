@@ -1,0 +1,38 @@
+---
+# Bootstrap secrets: only what is needed before doco-cd can read from Infisical.
+# App secrets do not belong here. Keep them in Infisical, where doco-cd reads
+# them when it deploys each app.
+#
+# Copy to vault.yml, encrypt it, then fill in the values:
+#   ansible-vault encrypt inventory/group_vars/all/vault.yml
+#   ansible-vault edit inventory/group_vars/all/vault.yml
+# Git ignores vault.yml because this repository is public. Keep a copy of it and
+# its password in your password manager.
+
+# Full contents of the Infisical .env file.
+# Why it is here: Infisical needs these values to start, so it cannot store them
+# itself. Ansible writes them to /opt/condolab/infisical/.env on the host.
+# For a new instance, generate each value:
+#   ENCRYPTION_KEY:    openssl rand -hex 16
+#   AUTH_SECRET:       openssl rand -base64 32
+#   POSTGRES_PASSWORD: openssl rand -hex 32
+# Do not change them afterwards. The stored secrets cannot be read without the
+# original ENCRYPTION_KEY.
+vault_infisical_env: |
+  ENCRYPTION_KEY=
+  AUTH_SECRET=
+  POSTGRES_USER=infisical
+  POSTGRES_PASSWORD=
+  POSTGRES_DB=infisical
+  DB_CONNECTION_URI=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  REDIS_URL=redis://redis:6379
+  SITE_URL=https://secrets.zinkzone.tech
+
+# Client secret of the Infisical machine identity used by doco-cd.
+# Why it is here: doco-cd signs in to Infisical with it, so it has to exist
+# before doco-cd can read anything from Infisical. Ansible writes it to
+# /opt/condolab/doco-cd/client_secret on the host. The matching client ID is not
+# secret and is set in src/platform/doco-cd/compose.yaml.
+# Leave this empty for the first run. The identity can only be created once
+# Infisical is running.
+vault_doco_client_secret: ""

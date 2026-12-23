@@ -3,9 +3,14 @@
   hosts: homelab
   become: true
   gather_facts: true
+  pre_tasks:
+    - name: Back up an existing Infisical database
+      ansible.builtin.import_role:
+        name: platform
+        tasks_from: backup
   roles:
     - role: common
     - role: infisical_cli
       when: infisical_cli_install | default(false) | bool
-    - role: docker
-      when: docker_install | default(false) | bool
+    - role: podman
+      when: podman_install | default(false) | bool

@@ -1,0 +1,10 @@
+---
+- name: Deploy doco-cd
+  hosts: homelab
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Deploy doco-cd
+      ansible.builtin.import_role:
+        name: platform
+        tasks_from: doco_cd

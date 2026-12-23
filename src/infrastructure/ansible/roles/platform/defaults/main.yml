@@ -1,0 +1,6 @@
+---
+platform_dir: /opt/condolab
+platform_compose_source_dir: "{{ playbook_dir }}/../../../platform"
+platform_infisical_postgres_dir: /condolab-data-zfs/databases/infisical/postgres
+platform_infisical_redis_dir: /condolab-data-zfs/databases/infisical/redis
+platform_infisical_backup_dir: /condolab-data-zfs/backups/infisical

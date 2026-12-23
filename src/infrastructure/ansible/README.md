@@ -13,7 +13,8 @@ The bootstrap currently does these things:
 5. mount configured NFS shares
 6. install an optional Z-Wave udev rule
 7. install the Infisical CLI on hosts that enable it
-8. install Docker on hosts that enable it
+8. install Podman, with the Docker CLI and Compose, on hosts that enable it
+9. deploy Infisical, then doco-cd
 
 ## Inventory
 
@@ -28,7 +29,7 @@ Set the correct values before running:
 - `ansible_user`
 - `timezone`
 
-Docker is opt-in per host. For the MS01 host it is enabled in
+Podman is opt-in per host. For the MS01 host it is enabled in
 `inventory/group_vars/homelab.yml`.
 
 The Infisical CLI is also opt-in per host group. For the MS01 host it is
@@ -41,8 +42,13 @@ The default package list is defined in `inventory/group_vars/homelab.yml`.
 ```bash
 cd src/infrastructure/ansible
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook playbooks/bootstrap.yml
+ansible-playbook playbooks/bootstrap.yml --ask-become-pass --ask-vault-pass
 ```
+
+From the repository root, the same setup runs as three steps: `just ansible-ms01`,
+`just infisical-ms01`, and `just doco-cd-ms01`. See
+[Platform deployment](../../../docs/host-setup/platform-deployment.md) before the
+first run.
 
 ## Infisical CLI after bootstrap
 

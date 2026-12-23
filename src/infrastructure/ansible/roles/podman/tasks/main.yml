@@ -1,0 +1,197 @@
+---
+- name: Assert Podman is only installed on Debian hosts
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+      - ansible_facts['distribution'] == 'Debian'
+    fail_msg: This Podman role currently supports Debian only.
+
+- name: Gather service states
+  ansible.builtin.service_facts:
+
+- name: Install Podman and repository prerequisites
+  ansible.builtin.apt:
+    name:
+      - aardvark-dns
+      - ca-certificates
+      - curl
+      - iptables
+      - netavark
+      - nftables
+      - podman
+      - python3-debian
+      - python3-requests
+    state: present
+    update_cache: true
+
+- name: Create apt keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download Docker apt repository key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure Docker apt repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types:
+      - deb
+    uris:
+      - https://download.docker.com/linux/debian
+    suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    components:
+      - stable
+    architectures:
+      - "{{ podman_dpkg_architecture_map[ansible_facts['architecture']] | default(ansible_facts['architecture']) }}"
+    signed_by: /etc/apt/keyrings/docker.asc
+    state: present
+
+- name: Refresh apt package cache after adding Docker repository
+  ansible.builtin.apt:
+    update_cache: true
+
+# Only the client tools. They talk to Podman through its Docker-compatible API.
+- name: Install Docker CLI and Compose
+  ansible.builtin.apt:
+    name:
+      - docker-ce-cli
+      - docker-compose-plugin
+    install_recommends: false
+    state: present
+
+# Replaces a running Docker Engine, which stops all of its containers.
+- name: Stop and disable Docker Engine
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop:
+    - docker.socket
+    - docker.service
+  when: "'docker.service' in ansible_facts.services"
+
+# Docker leaves this policy on DROP, which blocks Podman bridge networks.
+- name: Reset the forward policy left by Docker Engine
+  ansible.builtin.iptables:
+    chain: FORWARD
+    policy: ACCEPT
+  when: ansible_facts.services['docker.service'].state | default('stopped') == 'running'
+
+- name: Create group for API socket access
+  ansible.builtin.group:
+    name: docker
+    system: true
+    state: present
+
+- name: Allow admin users to access the API socket
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ bootstrap_admin_users }}"
+  when: bootstrap_admin_users | length > 0
+
+- name: Create Podman configuration directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - /etc/containers/registries.conf.d
+    - /etc/systemd/system/podman.socket.d
+    - /etc/systemd/system/podman-restart.service.d
+
+- name: Use Docker Hub for short image names
+  ansible.builtin.copy:
+    src: docker-hub.conf
+    dest: /etc/containers/registries.conf.d/docker-hub.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure the Podman API socket
+  ansible.builtin.copy:
+    src: podman-socket.conf
+    dest: /etc/systemd/system/podman.socket.d/docker-compat.conf
+    owner: root
+    group: root
+    mode: '0644'
+  register: podman_socket_config
+
+- name: Configure container startup at boot
+  ansible.builtin.copy:
+    src: podman-restart.conf
+    dest: /etc/systemd/system/podman-restart.service.d/unless-stopped.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Enable container startup at boot
+  ansible.builtin.systemd_service:
+    name: podman-restart.service
+    enabled: true
+    daemon_reload: true
+
+# The package starts podman.service, which holds the default socket path.
+- name: Stop the Podman API before moving its socket # noqa: no-handler
+  ansible.builtin.systemd_service:
+    name: podman.service
+    state: stopped
+  when: podman_socket_config is changed
+
+- name: Enable the Podman API socket
+  ansible.builtin.systemd_service:
+    name: podman.socket
+    state: "{{ 'restarted' if podman_socket_config is changed else 'started' }}"
+    enabled: true
+
+- name: Assert Podman IPVLAN subnet is defined when enabled
+  ansible.builtin.assert:
+    that:
+      - podman_ipvlan_subnet | length > 0
+    fail_msg: podman_ipvlan_subnet must be set when podman_ipvlan_enabled is true.
+  when: podman_ipvlan_enabled | bool
+
+- name: Resolve Podman IPVLAN parent from active ethernet interface
+  ansible.builtin.set_fact:
+    podman_ipvlan_parent: "{{ item }}"
+  loop: "{{ ansible_facts.interfaces | default([]) }}"
+  when:
+    - podman_ipvlan_enabled | bool
+    - podman_ipvlan_parent | length == 0
+    - item != 'lo'
+    - item is match('^en')
+    - ansible_facts[item] is defined
+    - ansible_facts[item].active | default(false)
+  loop_control:
+    label: "{{ item }}"
+
+- name: Assert Podman IPVLAN parent interface is resolved
+  ansible.builtin.assert:
+    that:
+      - podman_ipvlan_parent | length > 0
+    fail_msg: No active ethernet interface was found for podman_ipvlan_parent.
+  when: podman_ipvlan_enabled | bool
+
+- name: Create Podman IPVLAN L3 network
+  containers.podman.podman_network:
+    name: "{{ podman_ipvlan_name }}"
+    driver: ipvlan
+    opt:
+      parent: "{{ podman_ipvlan_parent }}"
+      mode: "{{ podman_ipvlan_mode }}"
+    subnet: "{{ podman_ipvlan_subnet }}"
+    state: present
+  when: podman_ipvlan_enabled | bool
