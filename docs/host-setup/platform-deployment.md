@@ -64,7 +64,8 @@ tunnel command with the right address.
 
 ### 5. Start doco-cd
 
-Run `just doco-cd-ms01`, then check `docker compose -p doco-cd logs` on the host.
+Run `just doco-cd-ms01`. It also connects doco-cd to the Raspberry Pi that runs
+[Pi-hole](pihole-compose-stack.md). Then check `docker compose -p doco-cd logs` on the host.
 
 ## Replace Docker with Podman
 
