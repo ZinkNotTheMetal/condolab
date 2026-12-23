@@ -35,6 +35,11 @@
       "allowedVersions": "<14"
     },
     {
+      "description": "Both openGym containers must run the same version",
+      "matchPackageNames": ["/duartesantos8/opengym/"],
+      "groupName": "openGym"
+    },
+    {
       "description": "SearXNG has no version numbers, only a date and a commit",
       "matchPackageNames": ["/searxng/searxng/"],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"

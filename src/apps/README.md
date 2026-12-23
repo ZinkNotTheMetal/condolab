@@ -65,4 +65,5 @@ Traefik labels. See
 | `http://192.168.0.7:8080` | qBittorrent |
 | `http://192.168.0.111/admin` | Pi-hole |
 
-DocuSeal only works through `https://sign.zinkzone.tech`.
+DocuSeal only works through `https://sign.zinkzone.tech`, and openGym through
+`https://gym.zinkzone.tech`.
