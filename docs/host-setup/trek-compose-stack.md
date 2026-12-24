@@ -46,12 +46,12 @@ podman logs trek-app 2>&1 | grep Password:
 the Cloudflare sign-in, and the DNS record. On a new installation, do these in order, so
 Trek is never public without protection:
 
-1. Set `trek_public` to `false` in `variables.tf` and run `just cloudflare apply`. It
+1. Set `public` to `false` for Trek in `apps.tf` and run `just cloudflare apply`. It
    creates the tunnel and the sign-in, but no route.
 2. The end of the output shows `CF_TUNNEL_TOKEN_TREK` with its value. Save it in
    Infisical, then deploy Trek. `just cloudflare output` shows it again.
 3. In Trek, finish [Secure it](#secure-it).
-4. Set `trek_public` back to `true` and run `just cloudflare apply` again.
+4. Set `public` back to `true` and run `just cloudflare apply` again.
 
 Two sign-ins protect Trek from outside:
 
@@ -61,8 +61,8 @@ Two sign-ins protect Trek from outside:
 - **Trek** has its own accounts. Turn on **Enable passkey login** under **Admin >
   Settings** to use a passkey there too.
 
-The Trek app shows both sign-ins. Use the emailed code there if the Cloudflare passkey
-does not work. Google sign-in does not work inside the app.
+The Trek app shows both sign-ins. Use the emailed code for Cloudflare there, because its
+passkey only works in a browser. Google sign-in does not work inside the app either.
 
 Check it on a phone with Wi-Fi and the VPN off. Cloudflare must ask for a sign-in
 before Trek appears.
@@ -74,7 +74,7 @@ dig +short @192.168.0.111 trek.zinkzone.tech         # 192.168.200.200
 dig +short @192.168.0.111 trek.zinkzone.tech AAAA
 ```
 
-To stop outside access, set `trek_public` to `false` and apply. Trek keeps working at
+To stop outside access, set `public` to `false` and apply. Trek keeps working at
 home and on the VPN.
 
 ## Phone app
