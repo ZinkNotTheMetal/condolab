@@ -15,6 +15,9 @@ services:
       NGINX_PORT: "8080"
       # Podman's DNS on the proxy network. The default only exists on Docker.
       RESOLVER: 10.90.0.1
+      # The visitor's address from Cloudflare. Without it, everyone behind the tunnel
+      # shares one limit for failed sign-ins.
+      CF_CONNECTING_IP: $$http_cf_connecting_ip
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
       interval: 30s
@@ -26,7 +29,9 @@ services:
       - traefik.http.routers.opengym.rule=Host(`gym.zinkzone.tech`)
       - traefik.http.routers.opengym.entrypoints=websecure
       - traefik.http.routers.opengym.tls=true
-      - traefik.http.routers.opengym.middlewares=security-headers@file
+      - traefik.http.routers.opengym.middlewares=security-headers@file,opengym-visitor
+      # Only the tunnel may set this header.
+      - traefik.http.middlewares.opengym-visitor.headers.customrequestheaders.CF-Connecting-IP=
       - traefik.http.services.opengym.loadbalancer.server.port=8080
     networks:
       - default
@@ -42,6 +47,8 @@ services:
       RP_NAME: openGym
       ORIGIN: https://gym.zinkzone.tech
       FIRST_USER_ADMIN: "1"
+      INVITE_ONLY: "1"
+      ALLOW_GUEST: "0"
       TRUST_PROXY: "1"
       MCP: "on"
       ANTHROPIC_API_KEY: ${ANTHROPIC_APIKEY_OPENGYM}
@@ -76,6 +83,31 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    networks:
+      - default
+
+  # Not on proxy, so the tunnel cannot reach the other apps by name.
+  cloudflared:
+    image: docker.io/cloudflare/cloudflared:2026.12.2
+    container_name: opengym-cloudflared
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN_OPENGYM}
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     networks:
       - default
 

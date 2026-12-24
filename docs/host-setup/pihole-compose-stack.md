@@ -18,9 +18,10 @@ are stored in `/opt/condolab/pihole` on the Pi.
 Pi-hole sends every name under `zinkzone.tech` to Traefik at `192.168.200.200`.
 A new app only needs its Traefik labels, not a DNS record.
 
-An app that also has a public Cloudflare record, such as Trek, needs its own `address`
-and `local` entries in `FTLCONF_misc_dnsmasq_lines`. Without `local`, Pi-hole passes on
-Cloudflare's IPv6 and HTTPS records, and devices at home may go through Cloudflare.
+This also covers apps with a public Cloudflare record, such as Trek and openGym. Pi-hole
+never asks Cloudflare about a name under `zinkzone.tech`, so devices at home always go to
+Traefik. A name that only exists in Cloudflare does not work at home. `zinkzone.tech`
+itself still uses public DNS.
 
 ## Set up
 

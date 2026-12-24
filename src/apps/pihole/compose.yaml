@@ -14,9 +14,9 @@ services:
       FTLCONF_dns_upstreams: 1.1.1.1;1.0.0.1;9.9.9.9
       # Also answer the VPN and the other UniFi networks.
       FTLCONF_dns_listeningMode: ALL
-      # Every app address goes to Traefik. Trek is also public, so "local" stops Pi-hole
-      # from passing on Cloudflare's IPv6 and HTTPS records for it.
-      FTLCONF_misc_dnsmasq_lines: address=/*.zinkzone.tech/192.168.200.200;address=/trek.zinkzone.tech/192.168.200.200;local=/trek.zinkzone.tech/
+      # Every app address goes to Traefik. "local" stops Pi-hole from passing on
+      # Cloudflare's IPv6 and HTTPS records for apps that are also public.
+      FTLCONF_misc_dnsmasq_lines: address=/*.zinkzone.tech/192.168.200.200;local=/*.zinkzone.tech/
       FTLCONF_ntp_ipv4_active: "false"
       FTLCONF_ntp_ipv6_active: "false"
       FTLCONF_ntp_sync_active: "false"
