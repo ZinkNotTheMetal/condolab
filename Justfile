@@ -61,3 +61,7 @@ _playbook-ms01 playbook: trust-ms01-host-key
 copy-ssh-id-ms01 user=ms01_user pubkey=ms01_pubkey:
     @test -f "{{pubkey}}"
     @host="$(just ms01-host)" && ssh-copy-id -i "{{pubkey}}" "{{user}}@$host"
+
+# Run Terraform for Cloudflare with secrets from Infisical, for example: just cloudflare plan
+cloudflare *args="plan":
+    @cd src/infrastructure/terraform/cloudflare && infisical run --domain=https://secrets.zinkzone.tech --projectId=220542ec-fbad-4999-94f9-b493efec476b --env=prod -- ./run.sh {{args}}

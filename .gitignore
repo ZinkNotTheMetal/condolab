@@ -2,3 +2,8 @@
 client_secret
 .vault-password
 src/infrastructure/ansible/inventory/group_vars/all/vault.yml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars

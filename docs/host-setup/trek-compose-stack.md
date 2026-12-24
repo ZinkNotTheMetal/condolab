@@ -1,8 +1,9 @@
 # Trek Compose stack
 
 [Trek](https://github.com/liketrek/TREK) plans trips, with bookings, costs, and
-packing lists. It runs on the MS-01 at `https://trek.zinkzone.tech`, and is only
-reachable at home or on the VPN.
+packing lists. It runs on the MS-01 at `https://trek.zinkzone.tech`. At home and on
+the VPN that address goes to Traefik. Everywhere else it goes through a Cloudflare
+Tunnel, so no router port is open.
 
 - **Stack:** `src/apps/trek/`
 - **Data:** `/condolab-data-zfs/apps/trek/data` (SQLite database) and
@@ -18,6 +19,8 @@ They are in the `apps` project in Infisical, under Production:
 - `TREK_ENCRYPTION_KEY` encrypts the keys and passwords saved in Trek. Do not
   change it after the first start.
 - `UNSPLASH_ACCESSKEY_TREK` is for trip cover and place images.
+- `CF_TUNNEL_TOKEN_TREK` connects the tunnel. Anyone with it can run the
+  tunnel, so treat it like a password.
 
 ## First sign-in
 
@@ -37,10 +40,40 @@ podman logs trek-app 2>&1 | grep Password:
 3. To sign in with a passkey, turn on **Enable passkey login** under **Admin >
    Settings**, then add one under **Settings > Account**.
 
+## Access from outside
+
+[Terraform](../../src/infrastructure/terraform/cloudflare/README.md) manages the tunnel,
+the Cloudflare sign-in, and the DNS record. On a new installation, do these in order, so
+Trek is never public without protection:
+
+1. Set `trek_public` to `false` in `variables.tf` and run `just cloudflare apply`. It
+   creates the tunnel and the sign-in, but no route.
+2. The end of the output shows `CF_TUNNEL_TOKEN_TREK` with its value. Save it in
+   Infisical, then deploy Trek. `just cloudflare output` shows it again.
+3. In Trek, finish [Secure it](#secure-it).
+4. Set `trek_public` back to `true` and run `just cloudflare apply` again.
+
+Two sign-ins protect Trek from outside:
+
+- **Cloudflare** only lets the addresses in `TREK_ALLOWED_EMAIL` through. Use a passkey,
+  or a one-time code by email. It asks again after 30 days. To add a passkey, select
+  **Sign in with a passkey** and then **Don't have a passkey? Set one up**.
+- **Trek** has its own accounts. Turn on **Enable passkey login** under **Admin >
+  Settings** to use a passkey there too.
+
+The Trek app shows both sign-ins. Use the emailed code there if the Cloudflare passkey
+does not work. Google sign-in does not work inside the app.
+
+Check it on a phone with Wi-Fi and the VPN off. Cloudflare must ask for a sign-in
+before Trek appears.
+
+To stop outside access, set `trek_public` to `false` and apply. Trek keeps working at
+home and on the VPN.
+
 ## Phone app
 
 Install **TREK Travel Planner** from the App Store or Google Play and enter
-`trek.zinkzone.tech`.
+`trek.zinkzone.tech`. The app shows the Cloudflare sign-in when it is needed.
 
 ## Notes
 
