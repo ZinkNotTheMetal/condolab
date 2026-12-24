@@ -67,6 +67,13 @@ does not work. Google sign-in does not work inside the app.
 Check it on a phone with Wi-Fi and the VPN off. Cloudflare must ask for a sign-in
 before Trek appears.
 
+At home, Pi-hole must only answer with Traefik. The second command prints nothing:
+
+```bash
+dig +short @192.168.0.111 trek.zinkzone.tech         # 192.168.200.200
+dig +short @192.168.0.111 trek.zinkzone.tech AAAA
+```
+
 To stop outside access, set `trek_public` to `false` and apply. Trek keeps working at
 home and on the VPN.
 
