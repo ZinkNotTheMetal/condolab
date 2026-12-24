@@ -1,0 +1,50 @@
+name: trek
+
+services:
+  app:
+    image: docker.io/mauriceboe/trek:5.3.0
+    container_name: trek-app
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - KILL
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
+    environment:
+      TZ: America/Chicago
+      APP_URL: https://trek.zinkzone.tech
+      ALLOWED_ORIGINS: https://trek.zinkzone.tech
+      FORCE_HTTPS: "true"
+      TRUST_PROXY: "1"
+      ENCRYPTION_KEY: ${TREK_ENCRYPTION_KEY}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESSKEY_TREK}
+    volumes:
+      - /condolab-data-zfs/apps/trek/data:/app/data
+      - /condolab-data-zfs/apps/trek/uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    # Trek sets its own security headers. The shared ones hide the site address
+    # from map servers, and some of them then refuse to send the map.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.trek.rule=Host(`trek.zinkzone.tech`)
+      - traefik.http.routers.trek.entrypoints=websecure
+      - traefik.http.routers.trek.tls=true
+      - traefik.http.services.trek.loadbalancer.server.port=3000
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
