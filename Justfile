@@ -48,6 +48,9 @@ trust-dns-server-host-key: trust-ms01-host-key
 # Step 1: set up the ms01 host and Podman.
 ansible-ms01: (_playbook-ms01 "bootstrap")
 
+# Set up only ZFS and its snapshots. Step 1 does this too.
+zfs-ms01: (_playbook-ms01 "zfs")
+
 # Step 2: deploy or update Infisical, then print how to set up doco-cd.
 infisical-ms01: (_playbook-ms01 "infisical")
 

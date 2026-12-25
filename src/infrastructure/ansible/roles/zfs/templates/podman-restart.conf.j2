@@ -1,0 +1,4 @@
+# Without the pool, containers would start with empty folders on the boot drive.
+[Unit]
+After=zfs-mount.service
+ConditionPathIsMountPoint={{ zfs_pool_mountpoint }}

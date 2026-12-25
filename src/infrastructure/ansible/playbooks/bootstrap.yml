@@ -4,6 +4,11 @@
   become: true
   gather_facts: true
   pre_tasks:
+    # First, because everything else keeps its data on the pool.
+    - name: Set up ZFS
+      ansible.builtin.include_role:
+        name: zfs
+      when: zfs_install | default(false) | bool
     - name: Back up an existing Infisical database
       ansible.builtin.import_role:
         name: platform
