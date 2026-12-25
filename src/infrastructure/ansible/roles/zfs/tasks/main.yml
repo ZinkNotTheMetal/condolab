@@ -1,0 +1,186 @@
+---
+- name: Assert ZFS is only installed on Debian hosts with a pool name
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Debian'
+      - zfs_pool | length > 0
+    fail_msg: This ZFS role supports Debian only, and needs zfs_pool.
+    quiet: true
+
+# Before the packages, because the module reads it when it loads.
+- name: Limit the memory used by the ZFS cache
+  ansible.builtin.copy:
+    content: "options zfs zfs_arc_max={{ zfs_arc_max_bytes }}\n"
+    dest: /etc/modprobe.d/zfs.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: zfs_arc_max_bytes | int > 0
+
+# The module is built for the running kernel, so its headers come first.
+- name: Install the kernel headers
+  ansible.builtin.apt:
+    name:
+      - "linux-headers-{{ ansible_facts['kernel'] }}"
+      - "{{ zfs_headers_package }}"
+    state: present
+    update_cache: true
+
+# The packages also schedule a scrub and a trim every month.
+- name: Install ZFS and Sanoid
+  ansible.builtin.apt:
+    name:
+      - sanoid
+      - zfs-dkms
+      - zfs-zed
+      - zfsutils-linux
+    state: present
+
+# Fails with "Key was rejected by service" when Secure Boot is on.
+- name: Load the ZFS module
+  community.general.modprobe:
+    name: zfs
+    state: present
+
+- name: List the imported pools
+  ansible.builtin.command: zpool list -H -o name
+  register: zfs_imported_pools
+  changed_when: false
+  check_mode: false
+
+- name: Look for the pool on the drives
+  ansible.builtin.command: zpool import -d /dev/disk/by-id
+  register: zfs_available_pools
+  changed_when: false
+  failed_when:
+    - zfs_available_pools.rc != 0
+    - "'no pools available' not in zfs_available_pools.stderr"
+  check_mode: false
+  when: zfs_pool not in zfs_imported_pools.stdout_lines
+
+- name: Import the existing pool
+  ansible.builtin.command:
+    argv:
+      - zpool
+      - import
+      - -d
+      - /dev/disk/by-id
+      - "{{ zfs_pool }}"
+  changed_when: true
+  when:
+    - zfs_pool not in zfs_imported_pools.stdout_lines
+    - zfs_available_pools.stdout is search('pool:\s+' ~ zfs_pool ~ '\s')
+
+- name: Create a pool if there is none
+  when:
+    - zfs_pool not in zfs_imported_pools.stdout_lines
+    - zfs_available_pools.stdout is not search('pool:\s+' ~ zfs_pool ~ '\s')
+  block:
+    - name: Assert a new pool is wanted
+      ansible.builtin.assert:
+        that: zfs_create_pool | bool
+        fail_msg: >-
+          Pool {{ zfs_pool }} was not found on any drive. Check the drives first. To
+          create a new, empty pool, see docs/host-setup/zfs.md.
+        quiet: true
+
+    - name: Create the pool on empty drives
+      ansible.builtin.include_tasks: create.yml
+
+- name: Set the pool properties
+  community.general.zfs:
+    name: "{{ zfs_pool }}"
+    state: present
+    extra_zfs_properties: "{{ zfs_pool_properties | combine({'mountpoint': zfs_pool_mountpoint}) }}"
+
+- name: Create the datasets
+  community.general.zfs:
+    name: "{{ zfs_pool }}/{{ item.name }}"
+    state: present
+    extra_zfs_properties: "{{ item.properties | default({}) }}"
+  loop: "{{ zfs_datasets }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Check that everything is mounted
+  ansible.builtin.command:
+    argv:
+      - zfs
+      - get
+      - -H
+      - -o
+      - value
+      - mounted
+      - "{{ item }}"
+  loop: "{{ [zfs_pool] + (zfs_datasets | map(attribute='name') | map('regex_replace', '^', zfs_pool ~ '/') | list) }}"
+  register: zfs_mounted
+  changed_when: false
+  failed_when: zfs_mounted.stdout != 'yes'
+  check_mode: false
+
+- name: Create the parent directories # noqa: risky-file-permissions
+  ansible.builtin.file:
+    path: "{{ zfs_pool_mountpoint }}/{{ item }}"
+    state: directory
+  loop: "{{ zfs_directories | map(attribute='path') | map('dirname') | unique }}"
+
+- name: Check the data directories
+  ansible.builtin.stat:
+    path: "{{ zfs_pool_mountpoint }}/{{ item.path }}"
+  loop: "{{ zfs_directories }}"
+  loop_control:
+    label: "{{ item.path }}"
+  register: zfs_directory_stats
+
+# Existing ones are left alone, because the containers manage their own data.
+- name: Create missing data directories
+  ansible.builtin.file:
+    path: "{{ item.stat.path | default(zfs_pool_mountpoint ~ '/' ~ item.item.path) }}"
+    state: directory
+    owner: "{{ item.item.owner | default(0) }}"
+    group: "{{ item.item.group | default(0) }}"
+    mode: "{{ item.item.mode | default('0755') }}"
+  loop: "{{ zfs_directory_stats.results }}"
+  loop_control:
+    label: "{{ item.item.path }}"
+  when: not item.stat.exists
+
+- name: Create the Sanoid configuration directory
+  ansible.builtin.file:
+    path: /etc/sanoid
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The timer of the package does nothing without this file.
+- name: Schedule snapshots
+  ansible.builtin.template:
+    src: sanoid.conf.j2
+    dest: /etc/sanoid/sanoid.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create the drop-in directory for container startup
+  ansible.builtin.file:
+    path: /etc/systemd/system/podman-restart.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Start containers at boot only when the pool is mounted
+  ansible.builtin.template:
+    src: podman-restart.conf.j2
+    dest: /etc/systemd/system/podman-restart.service.d/zfs.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable the snapshot timer
+  ansible.builtin.systemd_service:
+    name: sanoid.timer
+    state: started
+    enabled: true
+    daemon_reload: true

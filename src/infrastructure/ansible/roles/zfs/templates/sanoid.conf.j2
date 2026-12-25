@@ -1,0 +1,13 @@
+[{{ zfs_pool }}]
+use_template = {{ zfs_pool }}
+recursive = yes
+
+[template_{{ zfs_pool }}]
+frequently = 0
+hourly = {{ zfs_snapshots.hourly }}
+daily = {{ zfs_snapshots.daily }}
+weekly = 0
+monthly = {{ zfs_snapshots.monthly }}
+yearly = 0
+autosnap = yes
+autoprune = yes
