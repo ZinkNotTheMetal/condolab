@@ -1,0 +1,1184 @@
+{
+  "schemaVersion": 3,
+  "meta": {
+    "title": "Condolab",
+    "labels": [
+      "Condo lab"
+    ],
+    "domain": "zinkzone.tech"
+  },
+  "redaction": {
+    "domain": true,
+    "domainPlaceholder": "example.com",
+    "ssidNames": true,
+    "fields": true,
+    "publicIps": true
+  },
+  "vlans": [
+    {
+      "id": "trusted",
+      "tag": "VLAN 1",
+      "name": "Trusted",
+      "subnet": "192.168.0.0/24",
+      "color": "#58a6ff"
+    },
+    {
+      "id": "apps",
+      "tag": "ipvlan",
+      "name": "Apps",
+      "subnet": "192.168.200.0/24",
+      "color": "#3fb950",
+      "note": "containers, static route to the MS-01"
+    },
+    {
+      "id": "iot",
+      "tag": "VLAN 100",
+      "name": "IoT",
+      "subnet": "192.168.100.0/23",
+      "color": "#f0883e"
+    },
+    {
+      "id": "guest",
+      "tag": "VLAN 50",
+      "name": "Guests",
+      "subnet": "192.168.50.0/24",
+      "color": "#bc8cff"
+    }
+  ],
+  "nodes": [
+    {
+      "kind": "title",
+      "id": "title"
+    },
+    {
+      "kind": "vlanTable",
+      "id": "networks"
+    },
+    {
+      "kind": "legend",
+      "id": "legend"
+    },
+    {
+      "kind": "internet",
+      "id": "internet",
+      "name": "Internet",
+      "note": "Google Fiber · 3 Gig plan",
+      "ports": [
+        {
+          "id": "wan"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "ont",
+      "role": "isp",
+      "name": "Google Fiber",
+      "type": "ONT",
+      "config": "no ISP router in between",
+      "icons": [
+        "google"
+      ],
+      "ports": [
+        {
+          "id": "lan",
+          "label": "LAN"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "gateway",
+      "role": "firewall",
+      "name": "Condo Gateway",
+      "type": "gateway",
+      "model": "UniFi Cloud Gateway Fiber",
+      "icons": [
+        "unifi"
+      ],
+      "trunk": true,
+      "showPortRow": true,
+      "ports": [
+        {
+          "id": "p1",
+          "label": "1",
+          "type": "rj45"
+        },
+        {
+          "id": "p2",
+          "label": "2",
+          "type": "rj45"
+        },
+        {
+          "id": "p3",
+          "label": "3",
+          "type": "rj45"
+        },
+        {
+          "id": "p4",
+          "label": "4",
+          "type": "rj45"
+        },
+        {
+          "id": "p5",
+          "label": "5",
+          "type": "rj45"
+        },
+        {
+          "id": "p6",
+          "label": "6",
+          "type": "sfp",
+          "untagged": "trusted",
+          "tagged": [
+            "iot",
+            "guest"
+          ]
+        },
+        {
+          "id": "p7",
+          "label": "7",
+          "type": "sfp",
+          "untagged": "trusted"
+        }
+      ],
+      "services": [
+        {
+          "icon": "glyph-shield",
+          "name": "VPN",
+          "note": "remote access"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "switch",
+      "role": "switch",
+      "name": "Condo Switch",
+      "type": "switch",
+      "model": "UniFi USW Pro XG 8 PoE",
+      "icons": [
+        "unifi"
+      ],
+      "trunk": true,
+      "showPortRow": true,
+      "ports": [
+        {
+          "id": "p1",
+          "label": "1",
+          "type": "rj45",
+          "untagged": "trusted",
+          "tagged": [
+            "iot",
+            "guest"
+          ]
+        },
+        {
+          "id": "p2",
+          "label": "2",
+          "type": "rj45"
+        },
+        {
+          "id": "p3",
+          "label": "3",
+          "type": "rj45"
+        },
+        {
+          "id": "p4",
+          "label": "4",
+          "type": "rj45"
+        },
+        {
+          "id": "p5",
+          "label": "5",
+          "type": "rj45"
+        },
+        {
+          "id": "p6",
+          "label": "6",
+          "type": "rj45",
+          "untagged": "trusted"
+        },
+        {
+          "id": "p7",
+          "label": "7",
+          "type": "rj45",
+          "untagged": "trusted"
+        },
+        {
+          "id": "p8",
+          "label": "8",
+          "type": "rj45"
+        },
+        {
+          "id": "p9",
+          "label": "9",
+          "type": "sfp",
+          "untagged": "trusted",
+          "tagged": [
+            "iot",
+            "guest"
+          ]
+        },
+        {
+          "id": "p10",
+          "label": "10",
+          "type": "sfp",
+          "untagged": "trusted"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "ap",
+      "role": "ap",
+      "name": "Condo Access Point",
+      "type": "access point",
+      "model": "UniFi U7 Pro XG",
+      "icons": [
+        "unifi"
+      ],
+      "trunk": true,
+      "ports": [
+        {
+          "id": "eth0",
+          "untagged": "trusted",
+          "tagged": [
+            "iot",
+            "guest"
+          ]
+        }
+      ],
+      "ssids": [
+        {
+          "name": "Trusted Wi-Fi",
+          "vlan": "trusted"
+        },
+        {
+          "name": "IoT Wi-Fi",
+          "vlan": "iot"
+        },
+        {
+          "name": "Guest Wi-Fi",
+          "vlan": "guest"
+        }
+      ],
+      "fields": [
+        {
+          "name": "Location",
+          "value": "Mini rack"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "printer",
+      "role": "other",
+      "name": "Printer",
+      "type": "printer",
+      "model": "Brother",
+      "vlan": "trusted"
+    },
+    {
+      "kind": "device",
+      "id": "bed",
+      "role": "other",
+      "name": "Sleep Number Bed",
+      "type": "smart bed",
+      "vlan": "iot"
+    },
+    {
+      "kind": "device",
+      "id": "camera",
+      "role": "other",
+      "name": "G6 Instant",
+      "type": "camera",
+      "model": "UniFi G6 Instant",
+      "icons": [
+        "unifi"
+      ],
+      "vlan": "trusted"
+    },
+    {
+      "kind": "device",
+      "id": "jetkvm",
+      "role": "kvm",
+      "name": "JetKVM",
+      "type": "KVM",
+      "config": "remote control for the MS-01",
+      "icons": [
+        "jetkvm"
+      ],
+      "vlan": "trusted",
+      "ports": [
+        {
+          "id": "eth0",
+          "untagged": "trusted"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "pi",
+      "role": "server",
+      "name": "dns-server",
+      "type": "Raspberry Pi",
+      "ip": "192.168.0.111",
+      "icons": [
+        "raspberry-pi"
+      ],
+      "vlan": "trusted",
+      "ports": [
+        {
+          "id": "eth0",
+          "untagged": "trusted"
+        }
+      ],
+      "model": "Raspberry Pi 3 Model B+",
+      "os": "Debian 12 · Docker",
+      "hardware": [
+        {
+          "icon": "glyph-ram",
+          "label": "MEMORY",
+          "value": "1 GB"
+        },
+        {
+          "icon": "glyph-ssd",
+          "label": "SD CARD",
+          "value": "64 GB"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "id": "pihole",
+      "parent": "pi",
+      "type": "CONTAINER",
+      "name": "Pi-hole",
+      "icons": [
+        "pi-hole"
+      ],
+      "note": "DNS and ad blocking",
+      "host": "pihole",
+      "exposure": "local"
+    },
+    {
+      "kind": "device",
+      "id": "nas",
+      "role": "nas",
+      "name": "NAS",
+      "type": "NAS",
+      "model": "Synology DS1621+",
+      "ip": "192.168.0.195",
+      "icons": [
+        "synology"
+      ],
+      "vlan": "trusted",
+      "ports": [
+        {
+          "id": "10g",
+          "untagged": "trusted"
+        }
+      ],
+      "url": "https://nas.zinkzone.tech"
+    },
+    {
+      "kind": "device",
+      "id": "ups",
+      "role": "ups",
+      "name": "UPS",
+      "type": "UPS",
+      "model": "Eaton Tripp Lite BC600R",
+      "config": "600 VA · 300 W",
+      "icons": [
+        "glyph-ups"
+      ],
+      "fields": [
+        {
+          "name": "Location",
+          "value": "Mini rack"
+        }
+      ]
+    },
+    {
+      "kind": "zone",
+      "id": "nas-storage",
+      "parent": "nas",
+      "name": "Storage",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "volume1",
+      "parent": "nas-storage",
+      "type": "POOL",
+      "name": "volume1",
+      "icons": [
+        "glyph-pool"
+      ],
+      "note": "Btrfs",
+      "pool": {
+        "usedPercent": 42,
+        "free": "15.3 TB",
+        "usable": "26.2 TB",
+        "vdevs": [
+          {
+            "role": "data",
+            "layout": "SHR",
+            "disk": "hdd",
+            "count": 4,
+            "model": "10 TB"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "name": "Backups",
+          "note": "NFS"
+        },
+        {
+          "name": "Media",
+          "note": "NFS"
+        },
+        {
+          "name": "Files",
+          "note": "NFS"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "ms01",
+      "role": "server",
+      "name": "ms01-01",
+      "type": "server",
+      "model": "Minisforum MS-01",
+      "ip": "192.168.0.7",
+      "os": "Debian 13 · Podman",
+      "icons": [
+        "debian-linux"
+      ],
+      "vlan": "trusted",
+      "ports": [
+        {
+          "id": "sfp1",
+          "type": "sfp",
+          "untagged": "trusted"
+        }
+      ],
+      "hardware": [
+        {
+          "icon": "glyph-cpu",
+          "label": "CPU",
+          "value": "Intel Core i9-12900H",
+          "sub": "14 cores · 20 threads"
+        },
+        {
+          "icon": "glyph-ram",
+          "label": "MEMORY",
+          "value": "96 GB"
+        },
+        {
+          "icon": "glyph-gpu",
+          "label": "GPU",
+          "value": "Intel Iris Xe",
+          "sub": "Plex and Ollama"
+        },
+        {
+          "icon": "glyph-ssd",
+          "label": "BOOT DRIVE",
+          "value": "Samsung 970 EVO 1 TB",
+          "sub": "not mirrored"
+        },
+        {
+          "icon": "glyph-nic",
+          "label": "NETWORK",
+          "value": "Intel X710",
+          "sub": "2 × 10G SFP+"
+        }
+      ]
+    },
+    {
+      "kind": "zone",
+      "id": "ms01-storage",
+      "parent": "ms01",
+      "name": "Storage",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "zfs",
+      "parent": "ms01-storage",
+      "type": "POOL",
+      "name": "condolab",
+      "icons": [
+        "glyph-pool"
+      ],
+      "note": "ZFS",
+      "pool": {
+        "usedPercent": 2,
+        "free": "1.76 TB",
+        "usable": "1.81 TB",
+        "vdevs": [
+          {
+            "role": "data",
+            "layout": "mirror",
+            "disk": "nvme",
+            "count": 2,
+            "model": "Crucial P310 2 TB"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "zone",
+      "id": "platform",
+      "parent": "ms01",
+      "name": "Platform",
+      "vlan": "apps",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "traefik",
+      "parent": "platform",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Traefik",
+      "icons": [
+        "traefik"
+      ],
+      "ip": "192.168.200.200",
+      "note": "reverse proxy"
+    },
+    {
+      "kind": "item",
+      "id": "infisical",
+      "parent": "platform",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Infisical",
+      "icons": [
+        "infisical"
+      ],
+      "ip": "192.168.200.201",
+      "host": "secrets",
+      "exposure": "local",
+      "note": "with Postgres, Redis"
+    },
+    {
+      "kind": "item",
+      "id": "doco-cd",
+      "parent": "platform",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "doco-cd",
+      "icons": [
+        "glyph-container"
+      ],
+      "note": "deploys from GitHub"
+    },
+    {
+      "kind": "zone",
+      "id": "media",
+      "parent": "ms01",
+      "name": "Media",
+      "vlan": "apps",
+      "columns": 2
+    },
+    {
+      "kind": "item",
+      "id": "plex",
+      "parent": "media",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Plex",
+      "icons": [
+        "plex"
+      ],
+      "ip": "192.168.200.12",
+      "host": "plex",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "seerr",
+      "parent": "media",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Seerr",
+      "icons": [
+        "seerr"
+      ],
+      "ip": "192.168.200.14",
+      "host": "seerr",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "sonarr",
+      "parent": "media",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Sonarr",
+      "icons": [
+        "sonarr"
+      ],
+      "ip": "192.168.200.11",
+      "host": "sonarr",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "radarr",
+      "parent": "media",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Radarr",
+      "icons": [
+        "radarr"
+      ],
+      "ip": "192.168.200.15",
+      "host": "radarr",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "prowlarr",
+      "parent": "media",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Prowlarr",
+      "icons": [
+        "prowlarr"
+      ],
+      "ip": "192.168.200.13",
+      "host": "prowlarr",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "flaresolverr",
+      "parent": "media",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "FlareSolverr",
+      "icons": [
+        "flaresolverr"
+      ],
+      "ip": "192.168.200.9"
+    },
+    {
+      "kind": "item",
+      "id": "qbittorrent",
+      "parent": "media",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "qBittorrent",
+      "icons": [
+        "qbittorrent"
+      ],
+      "host": "qbittorrent",
+      "exposure": "local",
+      "note": "with Gluetun"
+    },
+    {
+      "kind": "zone",
+      "id": "monitoring",
+      "parent": "ms01",
+      "name": "Monitoring",
+      "vlan": "apps",
+      "columns": 2
+    },
+    {
+      "kind": "item",
+      "id": "grafana",
+      "parent": "monitoring",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Grafana",
+      "icons": [
+        "grafana"
+      ],
+      "ip": "192.168.200.17",
+      "host": "grafana",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "dozzle",
+      "parent": "monitoring",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Dozzle",
+      "icons": [
+        "dozzle"
+      ],
+      "ip": "192.168.200.18",
+      "host": "dozzle",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "loki",
+      "parent": "monitoring",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Loki",
+      "icons": [
+        "loki"
+      ],
+      "note": "logs"
+    },
+    {
+      "kind": "item",
+      "id": "alloy",
+      "parent": "monitoring",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Alloy",
+      "icons": [
+        "alloy"
+      ],
+      "note": "collects logs"
+    },
+    {
+      "kind": "item",
+      "id": "prometheus",
+      "parent": "monitoring",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "Prometheus",
+      "icons": [
+        "prometheus"
+      ],
+      "rows": [
+        {
+          "icon": "glyph-app",
+          "name": "node-exporter",
+          "note": "host"
+        },
+        {
+          "icon": "glyph-app",
+          "name": "cAdvisor",
+          "note": "containers"
+        },
+        {
+          "icon": "glyph-app",
+          "name": "intel-gpu-exporter",
+          "note": "GPU"
+        }
+      ],
+      "note": "metrics"
+    },
+    {
+      "kind": "item",
+      "id": "garmin",
+      "parent": "monitoring",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Garmin",
+      "icons": [
+        "garmin"
+      ],
+      "note": "copies Garmin data · with Postgres"
+    },
+    {
+      "kind": "zone",
+      "id": "apps-zone",
+      "parent": "ms01",
+      "name": "Apps",
+      "vlan": "apps",
+      "columns": 2
+    },
+    {
+      "kind": "item",
+      "id": "n8n",
+      "parent": "apps-zone",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "n8n",
+      "icons": [
+        "n8n"
+      ],
+      "ip": "192.168.200.22",
+      "host": "n8n",
+      "exposure": "local",
+      "note": "with Postgres"
+    },
+    {
+      "kind": "item",
+      "id": "ollama",
+      "parent": "apps-zone",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Ollama",
+      "icons": [
+        "ollama"
+      ],
+      "ip": "192.168.200.19",
+      "host": "ollama",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "searxng",
+      "parent": "apps-zone",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "SearXNG",
+      "icons": [
+        "searxng"
+      ],
+      "ip": "192.168.200.16",
+      "host": "search",
+      "exposure": "local",
+      "note": "with Valkey"
+    },
+    {
+      "kind": "item",
+      "id": "cloudbeaver",
+      "parent": "apps-zone",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "CloudBeaver",
+      "icons": [
+        "cloudbeaver"
+      ],
+      "ip": "192.168.200.20",
+      "host": "query",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "docuseal",
+      "parent": "apps-zone",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "DocuSeal",
+      "icons": [
+        "docuseal"
+      ],
+      "host": "sign",
+      "exposure": "local"
+    },
+    {
+      "kind": "item",
+      "id": "trek",
+      "parent": "apps-zone",
+      "column": 1,
+      "type": "CONTAINER",
+      "name": "Trek",
+      "icons": [
+        "glyph-app"
+      ],
+      "host": "trek",
+      "exposure": "public",
+      "note": "with cloudflared"
+    },
+    {
+      "kind": "item",
+      "id": "opengym",
+      "parent": "apps-zone",
+      "column": 0,
+      "type": "CONTAINER",
+      "name": "openGym",
+      "icons": [
+        "opengym"
+      ],
+      "host": "gym",
+      "exposure": "public",
+      "note": "with API, MCP, cloudflared"
+    }
+  ],
+  "links": [
+    {
+      "id": "fiber",
+      "a": {
+        "node": "internet",
+        "port": "wan"
+      },
+      "b": {
+        "node": "ont"
+      },
+      "kind": "tunnel",
+      "label": "Fiber"
+    },
+    {
+      "id": "ont-gw",
+      "a": {
+        "node": "ont",
+        "port": "lan"
+      },
+      "b": {
+        "node": "gateway",
+        "port": "p5"
+      },
+      "kind": "cable",
+      "speed": "10G"
+    },
+    {
+      "id": "gw-sw",
+      "a": {
+        "node": "gateway",
+        "port": "p6"
+      },
+      "b": {
+        "node": "switch",
+        "port": "p9"
+      },
+      "kind": "cable",
+      "speed": "10G"
+    },
+    {
+      "id": "gw-nas",
+      "a": {
+        "node": "gateway",
+        "port": "p7"
+      },
+      "b": {
+        "node": "nas",
+        "port": "10g"
+      },
+      "kind": "cable",
+      "speed": "10G"
+    },
+    {
+      "id": "sw-ap",
+      "a": {
+        "node": "switch",
+        "port": "p1"
+      },
+      "b": {
+        "node": "ap",
+        "port": "eth0"
+      },
+      "kind": "cable",
+      "speed": "10G"
+    },
+    {
+      "id": "sw-kvm",
+      "a": {
+        "node": "switch",
+        "port": "p6"
+      },
+      "b": {
+        "node": "jetkvm",
+        "port": "eth0"
+      },
+      "kind": "cable",
+      "speed": "100M"
+    },
+    {
+      "id": "sw-pi",
+      "a": {
+        "node": "switch",
+        "port": "p7"
+      },
+      "b": {
+        "node": "pi",
+        "port": "eth0"
+      },
+      "kind": "cable",
+      "speed": "1G"
+    },
+    {
+      "id": "sw-ms01",
+      "a": {
+        "node": "switch",
+        "port": "p10"
+      },
+      "b": {
+        "node": "ms01",
+        "port": "sfp1"
+      },
+      "kind": "cable",
+      "speed": "10G"
+    },
+    {
+      "id": "ap-printer",
+      "a": {
+        "node": "ap"
+      },
+      "b": {
+        "node": "printer"
+      },
+      "kind": "wireless",
+      "label": "Trusted Wi-Fi",
+      "vlan": "trusted"
+    },
+    {
+      "id": "ap-bed",
+      "a": {
+        "node": "ap"
+      },
+      "b": {
+        "node": "bed"
+      },
+      "kind": "wireless",
+      "label": "IoT Wi-Fi",
+      "vlan": "iot"
+    },
+    {
+      "id": "ap-camera",
+      "a": {
+        "node": "ap"
+      },
+      "b": {
+        "node": "camera"
+      },
+      "kind": "wireless",
+      "label": "UniFi wireless",
+      "vlan": "trusted"
+    },
+    {
+      "id": "kvm-ms01",
+      "a": {
+        "node": "jetkvm"
+      },
+      "b": {
+        "node": "ms01"
+      },
+      "kind": "console",
+      "label": "KVM"
+    },
+    {
+      "id": "ups-gw",
+      "a": {
+        "node": "ups"
+      },
+      "b": {
+        "node": "gateway"
+      },
+      "kind": "power"
+    },
+    {
+      "id": "ups-sw",
+      "a": {
+        "node": "ups"
+      },
+      "b": {
+        "node": "switch"
+      },
+      "kind": "power"
+    },
+    {
+      "id": "ups-nas",
+      "a": {
+        "node": "ups"
+      },
+      "b": {
+        "node": "nas"
+      },
+      "kind": "power"
+    },
+    {
+      "id": "ups-ms01",
+      "a": {
+        "node": "ups"
+      },
+      "b": {
+        "node": "ms01"
+      },
+      "kind": "power"
+    },
+    {
+      "id": "nfs",
+      "a": {
+        "node": "ms01"
+      },
+      "b": {
+        "node": "volume1"
+      },
+      "kind": "flow",
+      "label": "NFS mounts"
+    },
+    {
+      "id": "logs-platform",
+      "a": {
+        "node": "platform"
+      },
+      "b": {
+        "node": "alloy"
+      },
+      "kind": "flow",
+      "label": "container logs"
+    },
+    {
+      "id": "logs-media",
+      "a": {
+        "node": "media"
+      },
+      "b": {
+        "node": "alloy"
+      },
+      "kind": "flow",
+      "label": "container logs"
+    },
+    {
+      "id": "logs-apps",
+      "a": {
+        "node": "apps-zone"
+      },
+      "b": {
+        "node": "alloy"
+      },
+      "kind": "flow",
+      "label": "container logs"
+    },
+    {
+      "id": "logs-loki",
+      "a": {
+        "node": "alloy"
+      },
+      "b": {
+        "node": "loki"
+      },
+      "kind": "flow",
+      "label": "logs"
+    },
+    {
+      "id": "logs-grafana",
+      "a": {
+        "node": "loki"
+      },
+      "b": {
+        "node": "grafana"
+      },
+      "kind": "flow",
+      "label": "logs"
+    },
+    {
+      "id": "metrics-grafana",
+      "a": {
+        "node": "prometheus"
+      },
+      "b": {
+        "node": "grafana"
+      },
+      "kind": "flow",
+      "label": "metrics"
+    },
+    {
+      "id": "cf-trek",
+      "a": {
+        "node": "internet"
+      },
+      "b": {
+        "node": "trek"
+      },
+      "kind": "flow",
+      "label": "Cloudflare Tunnel"
+    },
+    {
+      "id": "cf-gym",
+      "a": {
+        "node": "internet"
+      },
+      "b": {
+        "node": "opengym"
+      },
+      "kind": "flow",
+      "label": "Cloudflare Tunnel"
+    }
+  ]
+}

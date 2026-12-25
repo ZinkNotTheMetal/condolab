@@ -4,6 +4,10 @@ Primary documentation for the condo lab.
 
 ## Recommended reading order
 
+### Overview
+
+- [Condo lab diagram](diagram/README.md)
+
 ### Host setup
 
 - [MS-01 Debian 13 install](host-setup/ms-01-debian-13-install.md)
@@ -33,6 +37,7 @@ Primary documentation for the condo lab.
 
 ## Notes
 
+- Put the diagram and its guide under `docs/diagram/`.
 - Put host runbooks and operational setup steps under `docs/host-setup/`.
 - Put standards that other issues should reference under `docs/standards/`.
 - Put contributor and tooling guidance under `docs/developer/`.
