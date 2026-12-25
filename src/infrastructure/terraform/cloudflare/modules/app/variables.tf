@@ -35,6 +35,12 @@ variable "service_tokens" {
   type        = set(string)
 }
 
+variable "cloudflare_account_name" {
+  description = "Name of the Cloudflare Zero Trust account, from the address of the sign-in page. It does not decide who can sign in. When set, cloudflared refuses requests that did not pass the sign-in."
+  type        = string
+  default     = null
+}
+
 variable "allowed_emails" {
   type      = string
   sensitive = true

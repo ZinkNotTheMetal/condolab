@@ -66,7 +66,17 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "this" {
 
   config = {
     ingress = concat(
-      var.public ? [{ hostname = var.hostname, service = var.service }] : [],
+      var.public ? [{
+        hostname = var.hostname
+        service  = var.service
+        origin_request = var.cloudflare_account_name == null ? null : {
+          access = {
+            required  = true
+            team_name = var.cloudflare_account_name
+            aud_tag   = [cloudflare_zero_trust_access_application.this.aud]
+          }
+        }
+      }] : [],
       [{ service = "http_status:404" }],
     )
   }

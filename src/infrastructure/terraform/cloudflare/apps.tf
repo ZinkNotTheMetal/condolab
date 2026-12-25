@@ -6,8 +6,9 @@ locals {
       hostname = "trek.zinkzone.tech"
       service  = "http://trek-app:3000"
       # Turn off sign-ups in Trek first.
-      public         = true
-      service_tokens = []
+      public             = true
+      service_tokens     = []
+      check_access_token = true
     }
     opengym = {
       name     = "openGym"
@@ -17,6 +18,8 @@ locals {
       public = true
       # The phone app cannot show the sign-in, so each phone gets a service token.
       service_tokens = ["william-phone"]
+      # The phone app also sends requests without a token, which this would refuse.
+      check_access_token = false
     }
   }
 }
@@ -34,6 +37,8 @@ module "app" {
   public         = each.value.public
   service_tokens = each.value.service_tokens
   allowed_emails = var.allowed_emails[each.key]
+
+  cloudflare_account_name = each.value.check_access_token ? local.cloudflare_account_name : null
 
   # The emailed code sets up a passkey, and is the way in where passkeys do not work.
   allowed_idps = [

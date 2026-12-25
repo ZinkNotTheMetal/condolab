@@ -2,7 +2,8 @@
 
 Terraform for the Cloudflare Tunnels, the Cloudflare Access sign-in, and the DNS records
 of [Trek](../../../../docs/host-setup/trek-compose-stack.md) and
-[openGym](../../../../docs/host-setup/opengym-compose-stack.md).
+[openGym](../../../../docs/host-setup/opengym-compose-stack.md), and for the
+[settings of the domain](#domain).
 
 ## Secrets
 
@@ -19,8 +20,8 @@ These are in the `apps` project in Infisical, under Production. `run.sh` maps th
 The last two can have several addresses, separated by commas.
 
 The API token needs Edit for Cloudflare Tunnel, Access: Apps and Policies, Access:
-Identity Providers, and Access: Service Tokens on the account, and for DNS on
-`zinkzone.tech` only.
+Identity Providers, and Access: Service Tokens on the account, and for DNS and Zone
+Settings on `zinkzone.tech` only.
 
 ## Usage
 
@@ -46,6 +47,8 @@ the tunnel, the sign-in, the route, and the DNS record.
 - `public` publishes the app. Keep it `false` until the app itself is secured.
 - `service_tokens` has one name per token, for clients that cannot show the Cloudflare
   sign-in, such as the openGym phone app. Use `[]` if there are none.
+- `check_access_token` makes `cloudflared` refuse requests that did not pass the Cloudflare
+  sign-in, even if the sign-in is set up wrong. It does not work with the openGym phone app.
 
 To add an app:
 
@@ -54,6 +57,30 @@ To add an app:
 3. Save `CF_TUNNEL_TOKEN_<APP>` from the output in Infisical, and add `cloudflared` to the
    app's Compose file.
 4. Secure the app, set `public` to `true`, and apply again.
+
+## Domain
+
+`zone.tf` has the settings for all of `zinkzone.tech`:
+
+- **Email:** the domain sends and accepts none. To send email from it later, change the
+  SPF, DMARC, and MX records first, or it is rejected.
+- **Certificates:** only Let's Encrypt can issue them, plus the issuers Cloudflare uses.
+- **DNSSEC:** on. Turn it off and wait a day before you move the domain to other name
+  servers, or it stops working.
+- **TLS:** 1.2 or newer.
+
+UniFi manages the address of `zinkzone.tech` itself, for the VPN. Keep that record out of
+Terraform, and set to **DNS only** in Cloudflare.
+
+Check them:
+
+```bash
+dig +short zinkzone.tech TXT
+dig +short _dmarc.zinkzone.tech TXT
+dig +short zinkzone.tech MX    # 0 .
+dig +short zinkzone.tech CAA
+dig +short zinkzone.tech DS    # up to two days later
+```
 
 ## Import
 
