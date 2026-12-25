@@ -88,7 +88,7 @@ services:
 
   # Not on proxy, so the tunnel cannot reach the other apps by name.
   cloudflared:
-    image: docker.io/cloudflare/cloudflared:2026.12.2
+    image: cloudflare/cloudflared:2026.12.2
     container_name: opengym-cloudflared
     restart: unless-stopped
     read_only: true

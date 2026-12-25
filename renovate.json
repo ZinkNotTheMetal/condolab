@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "America/Chicago",
-  "schedule": ["* 0-5 * * 6"],
+  "schedule": ["* 0-5 * * *"],
+  "minimumReleaseAge": "7 days",
   "prHourlyLimit": 0,
   "labels": ["dependencies"],
   "packageRules": [
@@ -10,8 +11,14 @@
       "description": "Merge everything except major updates without me",
       "matchManagers": ["docker-compose"],
       "matchUpdateTypes": ["patch", "minor"],
-      "automerge": true,
-      "ignoreTests": true
+      "automerge": true
+    },
+    {
+      "description": "These registries have no release dates, so Renovate cannot wait. Merge them by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**", "quay.io/**", "lscr.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
     },
     {
       "description": "n8n pre-releases look like normal minor versions",
@@ -40,8 +47,9 @@
       "groupName": "openGym"
     },
     {
-      "description": "SearXNG has no version numbers, only a date and a commit",
+      "description": "SearXNG has no version numbers, only a date and a commit. It has a release most days, so update it weekly",
       "matchPackageNames": ["/searxng/searxng/"],
+      "schedule": ["* 0-5 * * 6"],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
     }
   ]

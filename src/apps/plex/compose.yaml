@@ -2,7 +2,7 @@ name: plex
 
 services:
   app:
-    image: lscr.io/linuxserver/plex:1.43.6
+    image: linuxserver/plex:1.43.6
     container_name: plex-app
     restart: unless-stopped
     environment:

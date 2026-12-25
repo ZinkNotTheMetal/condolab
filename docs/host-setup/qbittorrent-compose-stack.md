@@ -66,7 +66,7 @@ install it prints a temporary password at every start until you set one:
 
   ```bash
   docker run --rm -v /condolab-data-zfs/apps/qbittorrent/gluetun:/gluetun \
-    docker.io/qmcgaw/gluetun:v3.41.3 update -enduser \
+    qmcgaw/gluetun:v3.41.3 update -enduser \
     -providers "private internet access"
   ```
 

@@ -2,7 +2,7 @@ name: docuseal
 
 services:
   app:
-    image: docker.io/docuseal/docuseal:3.4.4
+    image: docuseal/docuseal:3.4.4
     container_name: docuseal-app
     restart: unless-stopped
     environment:
