@@ -2,6 +2,8 @@
 
 Infrastructure notes, standards, and automation for the condo lab.
 
+[![Diagram of the condo lab](docs/diagram/condolab.png)](docs/diagram/README.md)
+
 ## Start here
 
 Use these docs in order when bringing up or extending the environment:
@@ -28,3 +30,4 @@ Use these docs in order when bringing up or extending the environment:
 
 - Ansible bootstrap: [`src/infrastructure/ansible/README.md`](src/infrastructure/ansible/README.md)
 - Documentation index: [`docs/README.md`](docs/README.md)
+- Condo lab diagram: [`docs/diagram/README.md`](docs/diagram/README.md)
