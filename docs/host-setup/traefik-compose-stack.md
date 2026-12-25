@@ -23,7 +23,7 @@ The stack definition lives in:
 - provides a shared `security-headers@file` middleware for routed apps
 - has the address `192.168.200.200` on the `ipvlan` network, and reaches the apps
   over the shared `proxy` network
-- reaches Trek and openGym over [their own networks](#public-apps)
+- reaches Trek, openGym and Plex over [their own networks](#public-apps)
 - only answers the home network, the VPN, and apps on `proxy`, with the
   `home-only@file` middleware
 - reads the containers through `traefik-socket-proxy`, which only allows listing and
@@ -65,8 +65,9 @@ Each app stack should:
 
 ## Public apps
 
-Trek and openGym are open to the internet through Cloudflare Tunnels. If one of them is
-broken into, it can reach the internet, but not the MS-01, the home network, or other apps:
+Trek and openGym are open to the internet through Cloudflare Tunnels, and Plex through a
+port on the router. If one of them is broken into, it can reach the internet, but not the
+MS-01, the home network, or other apps:
 
 - each has its own network, shared only with Traefik
 - a firewall on the MS-01 blocks every private address from those networks

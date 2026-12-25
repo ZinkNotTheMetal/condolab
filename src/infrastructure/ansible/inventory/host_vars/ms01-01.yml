@@ -18,6 +18,11 @@ podman_public_networks:
     subnet: 10.90.2.0/24
     gateway: 10.90.2.1
     metric: 202
+  - name: plex
+    interface: podman-plex
+    subnet: 10.90.3.0/24
+    gateway: 10.90.3.1
+    metric: 203
 # Lets doco-cd deploy to the Raspberry Pi (dns-server) over SSH.
 platform_doco_cd_remote_enabled: true
 
