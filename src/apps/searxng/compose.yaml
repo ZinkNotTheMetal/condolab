@@ -2,7 +2,7 @@ name: searxng
 
 services:
   app:
-    image: docker.io/searxng/searxng:2026.12.22-3d7dbb6a3
+    image: searxng/searxng:2026.12.22-3d7dbb6a3
     container_name: searxng-app
     restart: unless-stopped
     depends_on:
@@ -35,7 +35,7 @@ services:
         ipv4_address: 192.168.200.16
 
   valkey:
-    image: docker.io/valkey/valkey:9.2.2-alpine
+    image: valkey/valkey:9.2.2-alpine
     container_name: searxng-valkey
     restart: unless-stopped
     command: valkey-server --save 30 1 --loglevel warning

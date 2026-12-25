@@ -51,7 +51,9 @@ Write each image as `name:version`. Do not use `latest`, because Renovate cannot
 tell which version it is.
 
 - use Docker Hub when the image is there, because it has release dates. For
-  LinuxServer that is `docker.io/linuxserver`, not `lscr.io`
+  LinuxServer that is `linuxserver/sonarr`, not `lscr.io/linuxserver/sonarr`
+- leave out `docker.io`, because Docker and Podman use Docker Hub by default.
+  Other registries need their full name, such as `ghcr.io/kimdre/doco-cd`
 - use the short LinuxServer tags, such as `4.0.20`. Renovate cannot compare tags
   that end in `-ls10`
 - SearXNG has no version numbers, so its tag is a date and a commit

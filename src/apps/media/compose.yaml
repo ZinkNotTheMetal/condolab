@@ -2,7 +2,7 @@ name: media
 
 services:
   sonarr:
-    image: docker.io/linuxserver/sonarr:4.0.20
+    image: linuxserver/sonarr:4.0.20
     container_name: media-sonarr
     restart: unless-stopped
     environment:
@@ -32,7 +32,7 @@ services:
         ipv4_address: 192.168.200.11
 
   radarr:
-    image: docker.io/linuxserver/radarr:7.0.3
+    image: linuxserver/radarr:7.0.3
     container_name: media-radarr
     restart: unless-stopped
     environment:
@@ -62,7 +62,7 @@ services:
         ipv4_address: 192.168.200.15
 
   prowlarr:
-    image: docker.io/linuxserver/prowlarr:3.2.1
+    image: linuxserver/prowlarr:3.2.1
     container_name: media-prowlarr
     restart: unless-stopped
     depends_on:
