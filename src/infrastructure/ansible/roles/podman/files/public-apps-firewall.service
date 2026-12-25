@@ -1,0 +1,12 @@
+# Not in /etc/nftables.conf, because loading that file deletes the rules of Podman.
+[Unit]
+Description=Firewall for the apps that are open to the internet
+Before=podman-restart.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft --file /etc/condolab/public-apps.nft
+
+[Install]
+WantedBy=multi-user.target

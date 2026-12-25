@@ -28,7 +28,7 @@ The current bootstrap playbook is intentionally small. It currently:
 1. sets the timezone from inventory variables
 2. upgrades distribution packages
 3. upgrades operating system packages
-4. installs baseline packages
+4. installs baseline packages, and turns on security updates
 5. mounts configured NFS shares
 6. installs an optional Z-Wave udev rule
 7. installs Podman, with the Docker CLI and Compose, on hosts that enable it
@@ -37,6 +37,40 @@ The current bootstrap playbook is intentionally small. It currently:
 
 This gives the host a clean baseline without trying to solve all application
 deployment concerns at once.
+
+## Security settings
+
+- **Updates:** Debian security updates install every day. The host never restarts by
+  itself, so restart it after a kernel update.
+- **NAS shares:** mounted with `nosuid,nodev`.
+- **Public apps:** each app that is open to the internet gets its own network, listed in
+  `podman_public_networks`. Apps on it can reach the internet and DNS, but a firewall
+  blocks the host, the home network, `ipvlan`, and all other apps.
+
+Check them on the host:
+
+```bash
+sudo unattended-upgrade --dry-run --verbose
+sudo nft list table inet public_apps
+findmnt -t nfs,nfs4 -o TARGET,OPTIONS
+```
+
+## NAS shares at boot
+
+Each share is mounted when something first opens it. If the NAS cannot be reached, opening
+it fails, so no app sees the empty folder on the boot drive.
+
+Containers that use the NAS do not start while it is off. `podman-restart-nas.service`
+tries again every 30 seconds and starts them once it is back. The other containers start
+as usual.
+
+A host where the shares were already mounted switches to this at its next restart. Check
+it after that:
+
+```bash
+systemctl status podman-restart-nas.service
+docker exec plex-app stat -f -c %T /data/movies   # nfs
+```
 
 ## Source of truth
 

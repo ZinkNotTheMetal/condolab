@@ -1,0 +1,38 @@
+---
+- name: Create the drop-in directory for the NAS mounts
+  ansible.builtin.file:
+    path: /etc/systemd/system/mnt-.mount.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Keep trying to mount the NAS
+  ansible.builtin.copy:
+    src: nas-mount.conf
+    dest: /etc/systemd/system/mnt-.mount.d/retry.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start containers after the NAS mounts are set up
+  ansible.builtin.copy:
+    src: podman-restart-nas.conf
+    dest: /etc/systemd/system/podman-restart.service.d/nas.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Install the service that starts the containers that need the NAS
+  ansible.builtin.template:
+    src: podman-restart-nas.service.j2
+    dest: /etc/systemd/system/podman-restart-nas.service
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Enable the service at boot
+  ansible.builtin.systemd_service:
+    name: podman-restart-nas.service
+    enabled: true
+    daemon_reload: true

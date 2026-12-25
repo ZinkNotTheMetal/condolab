@@ -15,6 +15,7 @@
         tasks_from: backup
   roles:
     - role: common
+    - role: security_updates
     - role: infisical_cli
       when: infisical_cli_install | default(false) | bool
     - role: podman

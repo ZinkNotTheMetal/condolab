@@ -10,3 +10,12 @@ podman_ipvlan_name: ipvlan
 podman_ipvlan_mode: l3
 podman_ipvlan_parent: ""
 podman_ipvlan_subnet: ""
+podman_public_networks: []
+# Private, shared, link-local and multicast addresses.
+podman_public_blocked_subnets:
+  - 10.0.0.0/8
+  - 100.64.0.0/10
+  - 169.254.0.0/16
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 224.0.0.0/4

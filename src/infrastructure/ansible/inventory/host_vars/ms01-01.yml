@@ -6,6 +6,18 @@ timezone: America/Chicago
 podman_ipvlan_enabled: true
 podman_ipvlan_name: ipvlan
 podman_ipvlan_subnet: 192.168.200.0/24
+# One network for each app that is open to the internet, closed off by a firewall.
+podman_public_networks:
+  - name: trek
+    interface: podman-trek
+    subnet: 10.90.1.0/24
+    gateway: 10.90.1.1
+    metric: 201
+  - name: opengym
+    interface: podman-opengym
+    subnet: 10.90.2.0/24
+    gateway: 10.90.2.1
+    metric: 202
 # Lets doco-cd deploy to the Raspberry Pi (dns-server) over SSH.
 platform_doco_cd_remote_enabled: true
 

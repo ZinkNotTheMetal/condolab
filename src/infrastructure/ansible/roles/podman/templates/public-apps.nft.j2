@@ -1,0 +1,38 @@
+# Managed by Ansible. Apps that are open to the internet can reach the internet and
+# each other on their own network, but not this host, the home network, or other apps.
+table inet public_apps
+delete table inet public_apps
+
+table inet public_apps {
+  set interfaces {
+    type ifname
+    elements = { {{ podman_public_networks | map(attribute='interface') | map('to_json') | join(', ') }} }
+  }
+
+  set private {
+    type ipv4_addr
+    flags interval
+    elements = { {{ podman_public_blocked_subnets | join(', ') }} }
+  }
+
+  chain input {
+    type filter hook input priority filter - 10; policy accept;
+    iifname != @interfaces accept
+    ct state established,related accept
+{% for network in podman_public_networks %}
+    iifname "{{ network.interface }}" ip daddr {{ network.gateway }} meta l4proto { tcp, udp } th dport 53 accept
+{% endfor %}
+    drop
+  }
+
+  chain forward {
+    type filter hook forward priority filter - 10; policy accept;
+    iifname != @interfaces accept
+    ct state established,related accept
+{% for network in podman_public_networks %}
+    iifname "{{ network.interface }}" oifname "{{ network.interface }}" accept
+{% endfor %}
+    meta nfproto ipv6 drop
+    ip daddr @private drop
+  }
+}
