@@ -38,18 +38,17 @@ services:
       start_period: 120s
     labels:
       - traefik.enable=true
+      - traefik.docker.network=plex
       - traefik.http.routers.plex.rule=Host(`plex.zinkzone.tech`)
       - traefik.http.routers.plex.entrypoints=websecure
       - traefik.http.routers.plex.tls=true
       - traefik.http.routers.plex.middlewares=security-headers@file
       - traefik.http.services.plex.loadbalancer.server.port=32400
     networks:
-      proxy:
-      ipvlan:
-        ipv4_address: 192.168.200.12
+      - plex
 
+# Only shared with Traefik. A firewall on the MS-01 blocks the home network, the MS-01, and
+# all other apps from here. Ansible creates both. An ipvlan address would go around it.
 networks:
-  proxy:
-    external: true
-  ipvlan:
+  plex:
     external: true

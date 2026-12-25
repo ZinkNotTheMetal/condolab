@@ -32,6 +32,7 @@ services:
       proxy:
       trek:
       opengym:
+      plex:
       ipvlan:
         ipv4_address: 192.168.200.200
 
@@ -69,10 +70,12 @@ networks:
     internal: true
   proxy:
     external: true
-  # Trek and openGym are open to the internet, so each has its own network.
+  # These apps are open to the internet, so each has its own network.
   trek:
     external: true
   opengym:
+    external: true
+  plex:
     external: true
   ipvlan:
     external: true

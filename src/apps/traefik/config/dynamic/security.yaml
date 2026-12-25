@@ -1,7 +1,7 @@
 http:
   middlewares:
-    # Applies to every app. Leaves out the networks of Trek and openGym, so they cannot open
-    # other apps through Traefik.
+    # Applies to every app. Leaves out the networks of Trek, openGym and Plex, so they
+    # cannot open other apps through Traefik.
     home-only:
       ipAllowList:
         sourceRange:
