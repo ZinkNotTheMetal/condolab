@@ -28,7 +28,7 @@ The current bootstrap playbook is intentionally small. It currently:
 1. sets the timezone from inventory variables
 2. upgrades distribution packages
 3. upgrades operating system packages
-4. installs baseline packages, allows only SSH keys, and turns on security updates
+4. installs baseline packages, and turns on security updates
 5. mounts configured NFS shares
 6. installs an optional Z-Wave udev rule
 7. installs Podman, with the Docker CLI and Compose, on hosts that enable it
@@ -39,8 +39,6 @@ deployment concerns at once.
 
 ## Security settings
 
-- **SSH:** keys only, and no root login. The playbook stops before it changes this if your
-  user has no key on the host. Run `just copy-ssh-id-ms01` to add one.
 - **Updates:** Debian security updates install every day. The host never restarts by
   itself, so restart it after a kernel update.
 - **NAS shares:** mounted with `nosuid,nodev`.
@@ -51,7 +49,6 @@ deployment concerns at once.
 Check them on the host:
 
 ```bash
-sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'
 sudo unattended-upgrade --dry-run --verbose
 sudo nft list table inet public_apps
 findmnt -t nfs,nfs4 -o TARGET,OPTIONS

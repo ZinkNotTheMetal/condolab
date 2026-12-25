@@ -9,7 +9,7 @@ The bootstrap currently does these things:
 1. set the timezone from variables
 2. upgrade distribution packages
 3. upgrade operating system packages
-4. install baseline packages, allow only SSH keys, and turn on security updates
+4. install baseline packages, and turn on security updates
 5. mount configured NFS shares
 6. install an optional Z-Wave udev rule
 7. install the Infisical CLI on hosts that enable it
