@@ -34,6 +34,8 @@ Folder, project, and data folder share the app name. Containers are
 
 - `proxy` connects Traefik to every app with a web page. Apps on it can reach
   each other by container name, such as `http://searxng-app:8080`.
+- `trek` and `opengym` each belong to one app that is open to the internet. Only that app
+  and Traefik are on it, and a firewall blocks everything but the internet.
 - `default` is private to one app. Databases and caches stay there.
 - `ipvlan` gives a container its own address on `192.168.200.0/24`, so you can
   open it directly without Traefik. Podman does not resolve container names on
@@ -45,6 +47,9 @@ Folder, project, and data folder share the app name. Containers are
 To publish an app, join `proxy` and `ipvlan`, pick a free address, and add the
 Traefik labels. See
 [Traefik](traefik/README.md).
+
+An app that is open to the internet never joins `proxy`. See
+[Public apps](../../docs/host-setup/traefik-compose-stack.md#public-apps).
 
 | Address | App |
 | --- | --- |

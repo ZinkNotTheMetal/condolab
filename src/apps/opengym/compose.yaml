@@ -5,6 +5,15 @@ services:
     image: ghcr.io/duartesantos8/opengym-web:1.4.7
     container_name: opengym-app
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+      # The web server writes its settings at every start.
+      - /etc/nginx/conf.d:noexec,nosuid,size=1m,mode=1777
     depends_on:
       api:
         condition: service_healthy
@@ -13,8 +22,8 @@ services:
       MCP_BACKEND: opengym-mcp
       # The web server is not root, and Podman does not let it use port 80.
       NGINX_PORT: "8080"
-      # Podman's DNS on the proxy network. The default only exists on Docker.
-      RESOLVER: 10.90.0.1
+      # Podman's DNS on the opengym network. The default only exists on Docker.
+      RESOLVER: 10.90.2.1
       # The visitor's address from Cloudflare. Without it, everyone behind the tunnel
       # shares one limit for failed sign-ins.
       CF_CONNECTING_IP: $$http_cf_connecting_ip
@@ -26,6 +35,7 @@ services:
       start_period: 30s
     labels:
       - traefik.enable=true
+      - traefik.docker.network=opengym
       - traefik.http.routers.opengym.rule=Host(`gym.zinkzone.tech`)
       - traefik.http.routers.opengym.entrypoints=websecure
       - traefik.http.routers.opengym.tls=true
@@ -34,13 +44,19 @@ services:
       - traefik.http.middlewares.opengym-visitor.headers.customrequestheaders.CF-Connecting-IP=
       - traefik.http.services.opengym.loadbalancer.server.port=8080
     networks:
-      - default
-      - proxy
+      - opengym
 
   api:
     image: ghcr.io/duartesantos8/opengym-api:1.4.7
     container_name: opengym-api
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:noexec,nosuid,size=128m
     command: ["node", "--import", "/app/coach-key.mjs", "server.js"]
     environment:
       RP_ID: gym.zinkzone.tech
@@ -61,16 +77,21 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    # On proxy, so the AI Coach can reach Ollama.
     networks:
-      - default
-      - proxy
+      - opengym
 
   # Lets AI assistants read and log workouts at https://gym.zinkzone.tech/mcp.
   mcp:
     image: ghcr.io/duartesantos8/opengym-mcp:1.4.7
     container_name: opengym-mcp
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
     depends_on:
       api:
         condition: service_healthy
@@ -84,9 +105,8 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - default
+      - opengym
 
-  # Not on proxy, so the tunnel cannot reach the other apps by name.
   cloudflared:
     image: cloudflare/cloudflared:2026.12.2
     container_name: opengym-cloudflared
@@ -109,9 +129,10 @@ services:
       retries: 5
       start_period: 60s
     networks:
-      - default
+      - opengym
 
+# Only shared with Traefik. A firewall on the MS-01 blocks the home network, the MS-01, and
+# all other apps from here. Ansible creates both.
 networks:
-  default:
-  proxy:
+  opengym:
     external: true

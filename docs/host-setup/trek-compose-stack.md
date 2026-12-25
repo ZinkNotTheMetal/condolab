@@ -87,6 +87,8 @@ Install **TREK Travel Planner** from the App Store or Google Play and enter
 
 ## Notes
 
+- Trek is on its own network, and cannot reach the home network or other apps. See
+  [Public apps](traefik-compose-stack.md#public-apps).
 - `FORCE_HTTPS` is on, so Trek only works through the hostname. It has no address of
   its own.
 - Place searches go to Trek's servers. Set `TREK_PLACES_ENABLED: "false"` to use
