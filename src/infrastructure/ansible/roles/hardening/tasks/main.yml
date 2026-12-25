@@ -1,0 +1,6 @@
+---
+- name: Configure SSH
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Configure automatic security updates
+  ansible.builtin.import_tasks: updates.yml

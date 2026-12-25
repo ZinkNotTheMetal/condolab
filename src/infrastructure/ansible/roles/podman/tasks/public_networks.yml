@@ -1,0 +1,53 @@
+---
+# Loaded before the networks exist, so no container is ever on them without it.
+- name: Create the firewall directory
+  ansible.builtin.file:
+    path: /etc/condolab
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Write the firewall rules for the public apps
+  ansible.builtin.template:
+    src: public-apps.nft.j2
+    dest: /etc/condolab/public-apps.nft
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/nft --check --file %s
+  register: podman_public_firewall_rules
+
+- name: Install the firewall service for the public apps
+  ansible.builtin.copy:
+    src: public-apps-firewall.service
+    dest: /etc/systemd/system/public-apps-firewall.service
+    owner: root
+    group: root
+    mode: '0644'
+  register: podman_public_firewall_service
+
+- name: Load the firewall rules now and at boot
+  ansible.builtin.systemd_service:
+    name: public-apps-firewall.service
+    state: >-
+      {{ 'restarted' if podman_public_firewall_rules is changed
+      or podman_public_firewall_service is changed else 'started' }}
+    enabled: true
+    daemon_reload: true
+
+# Each metric is different and higher than the one of ipvlan, so Traefik can join
+# them all and still answer over ipvlan.
+- name: Create the networks for the public apps
+  containers.podman.podman_network:
+    name: "{{ item.name }}"
+    interface_name: "{{ item.interface }}"
+    subnet: "{{ item.subnet }}"
+    gateway: "{{ item.gateway }}"
+    opt:
+      isolate: "true"
+      metric: "{{ item.metric }}"
+    state: present
+  loop: "{{ podman_public_networks }}"
+  loop_control:
+    label: "{{ item.name }}"

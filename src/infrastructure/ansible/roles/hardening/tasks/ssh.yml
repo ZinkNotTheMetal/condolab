@@ -1,0 +1,51 @@
+---
+- name: Look up the login user
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ ansible_user }}"
+
+- name: Read the SSH keys of the login user
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -l
+      - -f
+      - "{{ ansible_facts['getent_passwd'][ansible_user][4] }}/.ssh/authorized_keys"
+  register: hardening_ssh_keys
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Assert the login user can sign in with a key
+  ansible.builtin.assert:
+    that: hardening_ssh_keys.rc == 0
+    fail_msg: >-
+      {{ ansible_user }} has no SSH key on this host, and turning off passwords would
+      lock you out. Run `just copy-ssh-id-ms01` first.
+    quiet: true
+
+# The first value wins in SSH, so this file sorts before the others.
+- name: Allow only SSH keys, and no root login
+  ansible.builtin.copy:
+    src: sshd.conf
+    dest: /etc/ssh/sshd_config.d/00-condolab.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH
+
+- name: Read the SSH settings in use
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: hardening_sshd_settings
+  changed_when: false
+
+- name: Assert nothing overrides the SSH settings
+  ansible.builtin.assert:
+    that:
+      - "'passwordauthentication no' in hardening_sshd_settings.stdout_lines"
+      - "'kbdinteractiveauthentication no' in hardening_sshd_settings.stdout_lines"
+      - "'permitrootlogin no' in hardening_sshd_settings.stdout_lines"
+    fail_msg: Another setting in /etc/ssh/sshd_config overrides 00-condolab.conf.
+    quiet: true
+  when: not ansible_check_mode

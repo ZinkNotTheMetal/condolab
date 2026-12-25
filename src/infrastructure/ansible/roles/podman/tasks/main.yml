@@ -213,6 +213,10 @@
       metric: 200
     state: present
 
+- name: Set up the networks for the public apps
+  ansible.builtin.include_tasks: public_networks.yml
+  when: podman_public_networks | length > 0
+
 - name: Assert Podman IPVLAN subnet is defined when enabled
   ansible.builtin.assert:
     that:
