@@ -19,7 +19,8 @@ service can publish itself with labels instead of bespoke proxy files.
 
 - `compose.yaml`
 - `traefik.yaml`
-- `config/dynamic/security.yaml`
+- `config/dynamic/security.yaml`, with the shared security headers and the addresses that
+  Traefik answers
 
 ## Usage
 
@@ -34,8 +35,8 @@ empty `/condolab-data-zfs/apps/traefik/acme/acme.json` with mode `600` first.
   Let's Encrypt finishes the DNS challenge and stores the issued certificate.
 - `exposedByDefault: false` keeps unrelated containers private until you opt
   them in with labels.
-- The Docker socket is mounted read-only because Traefik needs discovery, not
-  container control.
+- Traefik reads the containers through `traefik-socket-proxy`, because it needs
+  discovery, not container control. Mounting the socket read-only does not limit it.
 - Traefik is attached to the `ipvlan` network so Pi-hole can
   point friendly names at the Traefik LAN IP.
 - Traefik maps the Infisical secret `CF_TRAEFIK_API_TOKEN` into the Cloudflare

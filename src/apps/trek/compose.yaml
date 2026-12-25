@@ -38,15 +38,14 @@ services:
     # from map servers, and some of them then refuse to send the map.
     labels:
       - traefik.enable=true
+      - traefik.docker.network=trek
       - traefik.http.routers.trek.rule=Host(`trek.zinkzone.tech`)
       - traefik.http.routers.trek.entrypoints=websecure
       - traefik.http.routers.trek.tls=true
       - traefik.http.services.trek.loadbalancer.server.port=3000
     networks:
-      - default
-      - proxy
+      - trek
 
-  # Not on proxy, so the tunnel cannot reach the other apps by name.
   cloudflared:
     image: cloudflare/cloudflared:2026.12.2
     container_name: trek-cloudflared
@@ -68,7 +67,11 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    networks:
+      - trek
 
+# Only shared with Traefik. A firewall on the MS-01 blocks the home network, the MS-01, and
+# all other apps from here. Ansible creates both.
 networks:
-  proxy:
+  trek:
     external: true

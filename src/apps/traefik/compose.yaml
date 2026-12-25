@@ -6,6 +6,9 @@ services:
     container_name: traefik-app
     restart: unless-stopped
     user: "0:0"
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
     command:
       - --certificatesresolvers.cloudflare.acme.email=${ACME_TRAEFIK_EMAIL}
     environment:
@@ -18,7 +21,6 @@ services:
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
       - ./config:/etc/traefik/config:ro
       - /condolab-data-zfs/apps/traefik/acme/acme.json:/etc/traefik/acme/acme.json
-      - /var/run/docker.sock:/var/run/docker.sock:ro
     healthcheck:
       test: ["CMD", "traefik", "healthcheck"]
       interval: 30s
@@ -26,12 +28,51 @@ services:
       retries: 3
       start_period: 10s
     networks:
+      socket:
       proxy:
+      trek:
+      opengym:
       ipvlan:
         ipv4_address: 192.168.200.200
 
+  # The container socket gives full control over the MS-01, also when it is mounted
+  # read-only. This only lets Traefik list and inspect containers, and follow events.
+  socket-proxy:
+    image: wollomatic/socket-proxy:1.14.0
+    container_name: traefik-socket-proxy
+    restart: unless-stopped
+    user: "0:0"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=traefik-app
+      - -allowhealthcheck
+      - -allowHEAD=/_ping
+      - -allowGET=(/v1\.[0-9]+)?/(_ping|version|events|containers/json|containers/[a-zA-Z0-9_.-]+/json)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - socket
+
 networks:
+  socket:
+    internal: true
   proxy:
+    external: true
+  # Trek and openGym are open to the internet, so each has its own network.
+  trek:
+    external: true
+  opengym:
     external: true
   ipvlan:
     external: true

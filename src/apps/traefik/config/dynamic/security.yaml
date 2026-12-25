@@ -1,5 +1,15 @@
 http:
   middlewares:
+    # Applies to every app. Leaves out the networks of Trek and openGym, so they cannot open
+    # other apps through Traefik.
+    home-only:
+      ipAllowList:
+        sourceRange:
+          # The home network, the VPN, and ipvlan
+          - 192.168.0.0/16
+          # The proxy network, for apps that use the hostname of another app
+          - 10.90.0.0/24
+
     security-headers:
       headers:
         browserXssFilter: true

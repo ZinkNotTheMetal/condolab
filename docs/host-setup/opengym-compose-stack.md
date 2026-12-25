@@ -131,8 +131,8 @@ app. It is against Anthropic's terms.
 To change the provider or model, open **Settings > Account > Admin dashboard > AI
 Coach**. The choice is kept after a restart.
 
-- **Ollama:** choose the OpenAI-compatible endpoint, enter
-  `http://ollama-app:11434` and leave the key empty.
+Ollama does not work, because the firewall for [public apps](traefik-compose-stack.md#public-apps)
+blocks it. To use it, add an exception for its address there first.
 
 No local model was good enough when tested in December 2026 with a three day plan:
 
@@ -168,8 +168,9 @@ workouts, uploads and the session key.
 ## Podman
 
 - the web container is not root, so it listens on port `8080` instead of `80`
-- `RESOLVER` is the DNS address of the `proxy` network. Update it if
-  `podman_proxy_subnet` changes
+- `RESOLVER` is the DNS address of the `opengym` network. Update it if the network changes
+  in `podman_public_networks`
+- the containers are read-only. Only the data folder is kept, and the rest is in memory
 - `CF_CONNECTING_IP` limits failed sign-ins per visitor behind the tunnel. Traefik
   removes that header, so a device at home cannot fake its address. Everyone who comes
   through Traefik shares one limit
