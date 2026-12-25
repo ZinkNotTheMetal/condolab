@@ -1,0 +1,22 @@
+# Containers that use the NAS do not start while it is off. This waits for it, then
+# starts them.
+[Unit]
+Description=Start the containers that need the NAS
+Requisite=podman-restart.service
+After=podman-restart.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Otherwise systemd stops the containers again once they are started.
+RemainAfterExit=yes
+KillMode=process
+ExecStartPre=/usr/bin/ls {{ nfs_mounts | map(attribute='local_path') | join(' ') }}
+ExecStart=-/usr/bin/podman start --all --filter restart-policy=always
+ExecStart=-/usr/bin/podman start --all --filter restart-policy=unless-stopped
+StandardOutput=null
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

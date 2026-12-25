@@ -44,17 +44,29 @@
   loop: "{{ common_nfs_mount_directory_stats.results }}"
   when: not item.stat.exists
 
+# A share mounts when it is first opened. Until then, opening it fails, so an app never
+# sees an empty folder. Shares that are mounted now switch to this at the next boot.
 - name: Ensure NFS shares are present in fstab
   ansible.builtin.lineinfile:
     path: /etc/fstab
     regexp: '^{{ nfs_server | regex_escape }}:{{ item.remote_path | regex_escape }}\s+{{ item.local_path | regex_escape }}\s+nfs\s+'
-    line: "{{ nfs_server }}:{{ item.remote_path }} {{ item.local_path }} nfs defaults,_netdev,nosuid,nodev 0 0"
+    line: "{{ nfs_server }}:{{ item.remote_path }} {{ item.local_path }} nfs defaults,_netdev,nosuid,nodev,x-systemd.automount,x-systemd.mount-timeout=10s 0 0"
     state: present
     create: true
     owner: root
     group: root
     mode: '0644'
   loop: "{{ nfs_mounts }}"
+
+- name: Open the NFS shares, so the ones that mount on demand are mounted
+  ansible.builtin.command:
+    argv:
+      - ls
+      - "{{ item.local_path }}"
+  loop: "{{ nfs_mounts }}"
+  changed_when: false
+  failed_when: false
+  check_mode: false
 
 - name: Gather current NFS mount facts
   ansible.builtin.mount_facts:

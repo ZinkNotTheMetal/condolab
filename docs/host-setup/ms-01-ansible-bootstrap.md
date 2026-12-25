@@ -55,6 +55,23 @@ sudo nft list table inet public_apps
 findmnt -t nfs,nfs4 -o TARGET,OPTIONS
 ```
 
+## NAS shares at boot
+
+Each share is mounted when something first opens it. If the NAS cannot be reached, opening
+it fails, so no app sees the empty folder on the boot drive.
+
+Containers that use the NAS do not start while it is off. `podman-restart-nas.service`
+tries again every 30 seconds and starts them once it is back. The other containers start
+as usual.
+
+A host where the shares were already mounted switches to this at its next restart. Check
+it after that:
+
+```bash
+systemctl status podman-restart-nas.service
+docker exec plex-app stat -f -c %T /data/movies   # nfs
+```
+
 ## Source of truth
 
 The automation lives under:

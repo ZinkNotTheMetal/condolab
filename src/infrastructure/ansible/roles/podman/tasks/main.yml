@@ -174,6 +174,10 @@
     group: root
     mode: '0644'
 
+- name: Set up container startup for apps that use the NAS
+  ansible.builtin.include_tasks: nas.yml
+  when: nfs_mounts | default([]) | length > 0
+
 - name: Enable container startup at boot
   ansible.builtin.systemd_service:
     name: podman-restart.service
