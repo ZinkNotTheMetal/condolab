@@ -18,8 +18,8 @@ sooner.
 
 ## What merges by itself
 
-Renovate merges minor versions, patches and rebuilt images from Docker Hub. You
-merge major versions, minor versions of n8n, and everything from GHCR and Quay.
+Renovate merges minor versions and patches from Docker Hub. You merge major
+versions, minor versions of n8n, and everything from GHCR and Quay.
 
 GHCR and Quay do not give Renovate a release date, so it cannot wait 7 days.
 Check the age of the release yourself before you merge.
@@ -52,14 +52,11 @@ tell which version it is.
 
 - use Docker Hub when the image is there, because it has release dates. For
   LinuxServer that is `docker.io/linuxserver`, not `lscr.io`
-- `doco-cd` and the apps with a Cloudflare Tunnel also have a digest, as
-  `name:version@sha256:...`. It keeps the image the same even if someone replaces
-  the version. Renovate updates both
 - use the short LinuxServer tags, such as `4.0.20`. Renovate cannot compare tags
   that end in `-ls10`
 - SearXNG has no version numbers, so its tag is a date and a commit
-- a rebuilt image with the same version is only picked up for images with a
-  digest. Other apps get it with the next version
+- a rebuilt image with the same version is not picked up. The app gets it with
+  the next version
 
 ## Related docs
 

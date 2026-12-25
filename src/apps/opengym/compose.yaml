@@ -2,7 +2,7 @@ name: opengym
 
 services:
   app:
-    image: ghcr.io/duartesantos8/opengym-web:1.4.7@sha256:f513e0e257cfdc729a032bbb76e6c2edd2a634bb02f4ef657de0321c9d0d8ea9
+    image: ghcr.io/duartesantos8/opengym-web:1.4.7
     container_name: opengym-app
     restart: unless-stopped
     depends_on:
@@ -38,7 +38,7 @@ services:
       - proxy
 
   api:
-    image: ghcr.io/duartesantos8/opengym-api:1.4.7@sha256:a3ce0f7d77d6b7f5a4bc4388b366094621eb22ada1c0c49b8611af750fe89fb7
+    image: ghcr.io/duartesantos8/opengym-api:1.4.7
     container_name: opengym-api
     restart: unless-stopped
     command: ["node", "--import", "/app/coach-key.mjs", "server.js"]
@@ -68,7 +68,7 @@ services:
 
   # Lets AI assistants read and log workouts at https://gym.zinkzone.tech/mcp.
   mcp:
-    image: ghcr.io/duartesantos8/opengym-mcp:1.4.7@sha256:a05a6991c126da2432a5e231087b1456694895382f6ffb2e6d862cae023b905a
+    image: ghcr.io/duartesantos8/opengym-mcp:1.4.7
     container_name: opengym-mcp
     restart: unless-stopped
     depends_on:
@@ -88,7 +88,7 @@ services:
 
   # Not on proxy, so the tunnel cannot reach the other apps by name.
   cloudflared:
-    image: docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    image: docker.io/cloudflare/cloudflared:2026.12.2
     container_name: opengym-cloudflared
     restart: unless-stopped
     read_only: true

@@ -10,7 +10,7 @@
     {
       "description": "Merge everything except major updates without me",
       "matchManagers": ["docker-compose"],
-      "matchUpdateTypes": ["patch", "minor", "digest"],
+      "matchUpdateTypes": ["patch", "minor"],
       "automerge": true
     },
     {
