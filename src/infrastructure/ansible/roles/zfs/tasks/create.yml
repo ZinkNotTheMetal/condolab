@@ -1,0 +1,38 @@
+---
+- name: Assert the drives for the new pool are named by ID
+  ansible.builtin.assert:
+    that:
+      - zfs_pool_drives | length == 2
+      - zfs_pool_drives | unique | length == 2
+      - zfs_pool_drives | reject('match', '^/dev/disk/by-id/') | length == 0
+    fail_msg: Set zfs_pool_drives to the two /dev/disk/by-id/ paths for the mirror.
+    quiet: true
+
+- name: Look for existing data on the drives
+  ansible.builtin.command:
+    argv:
+      - wipefs
+      - --no-act
+      - --noheadings
+      - "{{ item }}"
+  loop: "{{ zfs_pool_drives }}"
+  register: zfs_drive_signatures
+  changed_when: false
+  check_mode: false
+
+- name: Assert the drives are empty
+  ansible.builtin.assert:
+    that: item.stdout | trim | length == 0
+    fail_msg: "{{ item.item }} is not empty. This role never erases a drive."
+    quiet: true
+  loop: "{{ zfs_drive_signatures.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+# Without -f, so ZFS also refuses drives that are in use.
+- name: Create the pool
+  ansible.builtin.command:
+    argv: >-
+      {{ ['zpool', 'create', '-o', 'ashift=' ~ zfs_pool_ashift, '-m', zfs_pool_mountpoint,
+      zfs_pool, 'mirror'] + zfs_pool_drives }}
+  changed_when: true

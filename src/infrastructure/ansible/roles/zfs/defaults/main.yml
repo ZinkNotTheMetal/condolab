@@ -1,0 +1,17 @@
+---
+zfs_pool: ""
+zfs_pool_mountpoint: "/{{ zfs_pool }}"
+zfs_pool_ashift: 12
+# Follows kernel updates.
+zfs_headers_package: linux-headers-amd64
+zfs_pool_properties: {}
+zfs_datasets: []
+zfs_directories: []
+zfs_arc_max_bytes: 0
+# Only for a new pool. Set both on the command line, never in the inventory.
+zfs_create_pool: false
+zfs_pool_drives: []
+zfs_snapshots:
+  hourly: 24
+  daily: 14
+  monthly: 2

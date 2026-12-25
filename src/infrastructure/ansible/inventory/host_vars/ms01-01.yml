@@ -20,3 +20,54 @@ podman_public_networks:
     metric: 202
 # Lets doco-cd deploy to the Raspberry Pi (dns-server) over SSH.
 platform_doco_cd_remote_enabled: true
+
+# ZFS, as it was set up by hand in #50.
+zfs_install: true
+zfs_pool: condolab
+zfs_pool_mountpoint: /condolab-data-zfs
+zfs_pool_properties:
+  acltype: posix
+  atime: "off"
+  compression: lz4
+  xattr: "on"
+zfs_datasets:
+  - name: apps
+    properties:
+      mountpoint: /condolab-data-zfs/apps
+  - name: databases
+    properties:
+      logbias: throughput
+      mountpoint: /condolab-data-zfs/databases
+      # 16K, in bytes because Ansible compares it as text.
+      recordsize: "16384"
+# 16 GiB
+zfs_arc_max_bytes: 17179869184
+# The owners the containers expect.
+zfs_directories:
+  - { path: apps/cloudbeaver/workspace, owner: 8978, group: 8978 }
+  - { path: apps/docuseal/data, owner: 2000, group: 2000 }
+  - { path: apps/media/prowlarr/config, owner: 1000, group: 1000 }
+  - { path: apps/media/radarr/config, owner: 1000, group: 1000 }
+  - { path: apps/media/seerr/config, mode: "0777" }
+  - { path: apps/media/sonarr/config, owner: 1000, group: 1000 }
+  - { path: apps/monitoring/dozzle }
+  - { path: apps/monitoring/garmin, owner: 1000, group: 1000, mode: "0700" }
+  - { path: apps/monitoring/grafana, owner: 472, group: 472 }
+  - { path: apps/monitoring/loki, owner: 10001, group: 10001 }
+  - { path: apps/monitoring/prometheus, owner: 65534, group: 65534 }
+  - { path: apps/n8n/data, owner: 1000, group: 1000 }
+  - { path: apps/ollama/models }
+  - { path: apps/opengym/data }
+  - { path: apps/plex/config, owner: 1000, group: 1000 }
+  - { path: apps/plex/transcode }
+  - { path: apps/qbittorrent/config, owner: 1000, group: 1000 }
+  - { path: apps/qbittorrent/gluetun }
+  - { path: apps/searxng/cache, owner: 977, group: 977 }
+  - { path: apps/searxng/valkey, owner: 999 }
+  - { path: apps/traefik/acme }
+  - { path: apps/trek/data, owner: 1000, group: 1000 }
+  - { path: apps/trek/uploads, owner: 1000, group: 1000 }
+  - { path: databases/infisical/postgres }
+  - { path: databases/infisical/redis, owner: 999 }
+  - { path: databases/monitoring/garmin }
+  - { path: databases/n8n/postgres }

@@ -33,6 +33,7 @@ The current bootstrap playbook is intentionally small. It currently:
 6. installs an optional Z-Wave udev rule
 7. installs Podman, with the Docker CLI and Compose, on hosts that enable it
 8. deploys Infisical and doco-cd
+9. sets up [ZFS](zfs.md), before everything else
 
 This gives the host a clean baseline without trying to solve all application
 deployment concerns at once.

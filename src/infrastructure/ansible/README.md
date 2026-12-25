@@ -15,6 +15,7 @@ The bootstrap currently does these things:
 7. install the Infisical CLI on hosts that enable it
 8. install Podman, with the Docker CLI and Compose, on hosts that enable it
 9. deploy Infisical, then doco-cd
+10. set up [ZFS](../../../docs/host-setup/zfs.md), before everything else
 
 ## Inventory
 
