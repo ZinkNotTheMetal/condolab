@@ -35,8 +35,8 @@ variable "service_tokens" {
   type        = set(string)
 }
 
-variable "access_team" {
-  description = "Name of the Cloudflare team. When set, cloudflared refuses requests that did not pass the sign-in."
+variable "cloudflare_account_name" {
+  description = "Name of the Cloudflare Zero Trust account, from the address of the sign-in page. It does not decide who can sign in. When set, cloudflared refuses requests that did not pass the sign-in."
   type        = string
   default     = null
 }

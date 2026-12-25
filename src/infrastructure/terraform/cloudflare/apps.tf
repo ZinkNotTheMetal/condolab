@@ -36,8 +36,9 @@ module "app" {
   service        = each.value.service
   public         = each.value.public
   service_tokens = each.value.service_tokens
-  access_team    = each.value.check_access_token ? "blue-art-6c2e" : null
   allowed_emails = var.allowed_emails[each.key]
+
+  cloudflare_account_name = each.value.check_access_token ? local.cloudflare_account_name : null
 
   # The emailed code sets up a passkey, and is the way in where passkeys do not work.
   allowed_idps = [
