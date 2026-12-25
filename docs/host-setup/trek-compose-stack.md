@@ -74,6 +74,9 @@ dig +short @192.168.0.111 trek.zinkzone.tech         # 192.168.200.200
 dig +short @192.168.0.111 trek.zinkzone.tech AAAA
 ```
 
+`cloudflared` also refuses requests that did not pass the Cloudflare sign-in. If Trek stops
+working only from outside, set `check_access_token` to `false` in `apps.tf` and apply.
+
 To stop outside access, set `public` to `false` and apply. Trek keeps working at
 home and on the VPN.
 
