@@ -1,0 +1,4 @@
+# The Infisical client ID of doco-cd, which is not a secret.
+975539e5238089d572247b3bd9367412be9e8192:src/platform/doco-cd/compose.yaml:generic-api-key:18
+# Placeholder text in an example file.
+ce4c4f684fe8eeefc669c1ef9a456c662d48cc4e:src/docker/infisical/.env.example:generic-api-key:6

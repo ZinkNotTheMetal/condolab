@@ -52,7 +52,7 @@ services:
 
   # Shares its network with gluetun, whose firewall blocks everything but the VPN.
   app:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    image: docker.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent-app
     restart: unless-stopped
     depends_on:

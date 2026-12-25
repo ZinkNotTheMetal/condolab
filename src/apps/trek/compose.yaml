@@ -2,7 +2,7 @@ name: trek
 
 services:
   app:
-    image: docker.io/mauriceboe/trek:5.3.0
+    image: docker.io/mauriceboe/trek:5.3.0@sha256:f65ad939cf6edc8528b5648bd065e554b252fc23a0664494fb891ecddceccf7d
     container_name: trek-app
     restart: unless-stopped
     read_only: true
@@ -48,7 +48,7 @@ services:
 
   # Not on proxy, so the tunnel cannot reach the other apps by name.
   cloudflared:
-    image: docker.io/cloudflare/cloudflared:2026.12.2
+    image: docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     container_name: trek-cloudflared
     restart: unless-stopped
     read_only: true
