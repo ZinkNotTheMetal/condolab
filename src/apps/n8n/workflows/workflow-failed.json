@@ -1,0 +1,86 @@
+{
+  "name": "Workflow failed",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// When a trigger fails, there is no execution, and the error is in another place.\nconst { workflow, execution, trigger } = $input.first().json;\nconst error = execution?.error ?? trigger?.error ?? {};\nconst step = execution?.lastNodeExecuted ?? error.node?.name;\n\n// Pushover allows 250 characters in the title and 1024 in the message.\nconst shorten = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);\n\nconst message = [\n  step ? `Step: ${step}` : 'The trigger failed.',\n  error.message || 'No error message',\n  error.description,\n].filter(Boolean).join('\\n');\n\nreturn [{ json: {\n  title: shorten(`n8n: ${workflow?.name ?? 'Unknown workflow'} failed`, 250),\n  message: shorten(message, 1000),\n  url: execution?.url ?? '',\n  urlTitle: execution?.url ? 'Open in n8n' : '',\n} }];\n"
+      },
+      "id": "write-message",
+      "name": "Write message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "userKey": "REPLACE",
+        "message": "={{ $json.message }}",
+        "priority": 0,
+        "additionalFields": {
+          "title": "={{ $json.title }}",
+          "url": "={{ $json.url }}",
+          "url_title": "={{ $json.urlTitle }}"
+        }
+      },
+      "id": "send-to-pushover",
+      "name": "Send to Pushover",
+      "type": "n8n-nodes-base.pushover",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "pushoverApi": {
+          "id": "REPLACE",
+          "name": "Pushover"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Write message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write message": {
+      "main": [
+        [
+          {
+            "node": "Send to Pushover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}
