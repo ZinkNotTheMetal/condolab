@@ -71,6 +71,7 @@ services:
       GARMIN_POSTGRES_PASSWORD: ${GARMIN_POSTGRES_PASSWORD}
       PUSHOVER_WZ_USERKEY: ${PUSHOVER_WZ_USERKEY}
       PUSHOVER_APITOKEN_GRAFANA: ${PUSHOVER_APITOKEN_GRAFANA}
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/etc/grafana/dashboards:ro
@@ -194,6 +195,8 @@ services:
       start_period: 60s
     command:
       - --path.rootfs=/host
+      # Written by the restart check on the host.
+      - --collector.textfile.directory=/host/var/lib/node-exporter
     pid: host
     volumes:
       - /:/host:ro,rslave

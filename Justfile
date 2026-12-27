@@ -51,6 +51,9 @@ ansible-ms01: (_playbook-ms01 "bootstrap")
 # Set up only ZFS and its snapshots. Step 1 does this too.
 zfs-ms01: (_playbook-ms01 "zfs")
 
+# Set up only the check that tells if ms01 needs a restart. Step 1 does this too.
+restart-check-ms01: (_playbook-ms01 "restart-check")
+
 # Step 2: deploy or update Infisical, then print how to set up doco-cd.
 infisical-ms01: (_playbook-ms01 "infisical")
 

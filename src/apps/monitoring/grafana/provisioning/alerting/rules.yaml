@@ -573,3 +573,71 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0] }
+
+  - orgId: 1
+    name: maintenance
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: ms01-restart-needed
+        title: MS-01 needs a restart
+        condition: problem
+        # Looks back an hour, so an update of node-exporter does not complete the task.
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          task: restart
+        annotations:
+          summary: >-
+            The MS-01 runs {{ $labels.running }}, and {{ $labels.new }} is waiting for a restart.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                last_over_time(ms01_kernel_info{job="node"}[1h])
+                and on() (last_over_time(ms01_kernel_status{job="node"}[1h]) >= 2)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: ms01-restart-check
+        title: Restart check failed
+        condition: problem
+        # Unknown, older than 2 days, or missing.
+        for: 1h
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The MS-01 does not know if it needs a restart. Run "systemctl status restart-check" on it.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                (
+                  (ms01_kernel_status{job="node"} == bool 0)
+                  + (time() - ms01_kernel_check_time_seconds{job="node"} > bool 172800)
+                )
+                or on() (up{job="node"} == 1)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }

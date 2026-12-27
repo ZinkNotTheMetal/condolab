@@ -15,3 +15,6 @@ policies:
       - receiver: Pushover emergency
         object_matchers:
           - [priority, "=", emergency]
+      - receiver: n8n restart task
+        object_matchers:
+          - [task, "=", restart]

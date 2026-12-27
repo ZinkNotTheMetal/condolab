@@ -1,0 +1,45 @@
+---
+- name: Install needrestart
+  ansible.builtin.apt:
+    name: needrestart
+    state: present
+
+- name: Create the directory that node-exporter reads
+  ansible.builtin.file:
+    path: /var/lib/node-exporter
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the restart check
+  ansible.builtin.copy:
+    src: restart-check.sh
+    dest: /usr/local/sbin/restart-check
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the service and its timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - restart-check.service
+    - restart-check.timer
+
+- name: Enable the timer
+  ansible.builtin.systemd_service:
+    name: restart-check.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Run the check now
+  ansible.builtin.systemd_service:
+    name: restart-check.service
+    state: started
+  changed_when: false

@@ -38,7 +38,45 @@ Otherwise n8n cannot write to it and keeps restarting:
 sudo install -d -o 1000 -g 1000 /condolab-data-zfs/apps/n8n/data
 ```
 
+## Workflows
+
+The workflows are in `src/apps/n8n/workflows/`, without logins. `doco-cd` does not load
+them, so import them by hand. After a change in n8n, export the workflow and update the file.
+
+| File | What it does |
+| --- | --- |
+| `ms01-restart.json` | Creates a Todoist task when a new kernel is waiting for a restart of the MS-01, and completes it after the restart |
+| `service-tokens.json` | Looks at the Cloudflare service tokens every Monday, and creates a Todoist task 30 days before one expires |
+
+The tasks are found again by their labels, `ms01-restart` and `service-token`, so keep the
+labels. If you complete the restart task without a restart, it comes back within about a day.
+Complete a token task only after you renewed the token, or it comes back the next Monday.
+
+### Set up the workflows
+
+1. In Infisical, add `N8N_WEBHOOK_TOKEN` to the `apps` project under Production. Generate it
+   with `openssl rand -hex 32`. Grafana uses it to sign in to n8n.
+2. In Cloudflare, create an API token with only the account permission **Access: Service
+   Tokens > Read**.
+3. In n8n, add these credentials:
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | Todoist API | `Todoist` | The API token from the Todoist settings, under **Integrations > Developer** |
+   | Header Auth | `Grafana webhook` | Name `Authorization`, value `Bearer ` and then `N8N_WEBHOOK_TOKEN` |
+   | Bearer Auth | `Cloudflare service tokens` | The Cloudflare API token |
+
+4. Import both files. Select the credential in each node that needs one, and the Todoist
+   project in both **Create task** nodes.
+5. In **Service token expiry**, enter the Cloudflare account ID in the **Settings** node.
+6. Run **Service token expiry** once by hand, then publish both workflows.
+
+To test the connection from Grafana, open **Alerting > Contact points** and test
+`n8n restart task`. It must succeed, and creates no task.
+
 ## Related docs
+
+- [Monitoring Compose stack](monitoring-compose-stack.md#restart-check)
 
 - [Traefik Compose stack](traefik-compose-stack.md)
 - [Ollama Compose stack](ollama-compose-stack.md)

@@ -16,6 +16,7 @@
   roles:
     - role: common
     - role: security_updates
+    - role: restart_check
     - role: infisical_cli
       when: infisical_cli_install | default(false) | bool
     - role: podman

@@ -1,0 +1,322 @@
+{
+  "name": "MS-01 restart task",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ms01-restart",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "grafana-alert",
+      "name": "Grafana alert",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ms01-restart",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE",
+          "name": "Grafana webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "filter": "@ms01-restart"
+        }
+      },
+      "id": "find-open-tasks",
+      "name": "Find open tasks",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// The label finds the task again, so there is never more than one.\nconst label = 'ms01-restart';\nconst body = $('Grafana alert').first().json.body;\nconst task = $input.all().map((item) => item.json).find((item) => item.id);\n\n// Ignores the test button in Grafana.\nconst alerts = (body.alerts ?? []).filter((alert) => alert.labels?.task === 'restart');\nif (alerts.length === 0) return [{ json: { action: 'none' } }];\n\nconst firing = alerts\n  .filter((alert) => alert.status === 'firing')\n  .sort((a, b) => new Date(b.startsAt) - new Date(a.startsAt));\n\nif (firing.length === 0) {\n  return [{ json: task ? { action: 'complete', taskId: task.id } : { action: 'none' } }];\n}\n\nconst { running, new: next, zfs } = firing[0].labels;\nconst content = `Restart the MS-01 for kernel ${next}`;\nconst description = [\n  zfs === 'ready'\n    ? 'The ZFS module is ready for the new kernel.'\n    : '**Do not restart yet.** The ZFS module is missing for the new kernel, so no app would start.',\n  `Running: ${running}`,\n  `New: ${next}`,\n  'Everything on the MS-01 is down during the restart. This task completes itself afterwards.',\n].join('\\n');\n\nif (!task) return [{ json: { action: 'create', label, content, description } }];\nif (task.content !== content || task.description !== description) {\n  return [{ json: { action: 'update', taskId: task.id, content, description } }];\n}\nreturn [{ json: { action: 'none' } }];\n"
+      },
+      "id": "decide",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "is-create",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "create"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "is-update",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "update"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "is-complete",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "complete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "complete"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "what-to-do",
+      "name": "What to do",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "project": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "labels": "={{ [$json.label] }}",
+        "content": "={{ $json.content }}",
+        "options": {
+          "description": "={{ $json.description }}"
+        }
+      },
+      "id": "create-task",
+      "name": "Create task",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        -240
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "taskId": "={{ $json.taskId }}",
+        "updateFields": {
+          "content": "={{ $json.content }}",
+          "description": "={{ $json.description }}"
+        }
+      },
+      "id": "update-task",
+      "name": "Update task",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        -80
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "close",
+        "taskId": "={{ $json.taskId }}"
+      },
+      "id": "complete-task",
+      "name": "Complete task",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        80
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {},
+      "id": "nothing-to-do",
+      "name": "Nothing to do",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Grafana alert": {
+      "main": [
+        [
+          {
+            "node": "Find open tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find open tasks": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "What to do",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What to do": {
+      "main": [
+        [
+          {
+            "node": "Create task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Complete task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to do",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}

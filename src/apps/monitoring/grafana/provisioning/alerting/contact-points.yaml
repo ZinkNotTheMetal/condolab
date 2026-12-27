@@ -33,3 +33,14 @@ contactPoints:
           okPriority: "0"
           retry: "60"
           expire: "3600"
+  # Creates a Todoist task, and completes it when the alert is resolved.
+  - orgId: 1
+    name: n8n restart task
+    receivers:
+      - uid: n8n-restart-task
+        type: webhook
+        settings:
+          url: http://n8n-app:5678/webhook/ms01-restart
+          httpMethod: POST
+          authorization_scheme: Bearer
+          authorization_credentials: $N8N_WEBHOOK_TOKEN

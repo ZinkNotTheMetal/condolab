@@ -1,0 +1,214 @@
+{
+  "name": "Service token expiry",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "every-monday",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "account",
+              "name": "accountId",
+              "value": "REPLACE",
+              "type": "string"
+            },
+            {
+              "id": "days",
+              "name": "warningDays",
+              "value": 30,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloudflare.com/client/v4/accounts/{{ $json.accountId }}/access/service_tokens?per_page=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "read-service-tokens",
+      "name": "Read service tokens",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE",
+          "name": "Cloudflare service tokens"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "filter": "@service-token"
+        }
+      },
+      "id": "find-open-tasks",
+      "name": "Find open tasks",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const { warningDays } = $('Settings').first().json;\nconst reply = $('Read service tokens').first().json;\nconst tokens = reply.result;\n\n// An empty or incomplete list must fail, and not look like everything is fine.\nif (!reply.success || !Array.isArray(tokens) || tokens.length === 0) {\n  throw new Error('Cloudflare returned no service tokens');\n}\nif ((reply.result_info?.total_count ?? tokens.length) > tokens.length) {\n  throw new Error('Cloudflare returned only a part of the service tokens');\n}\n\nconst day = 24 * 60 * 60 * 1000;\nconst date = (time) => new Date(time).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });\nconst open = $input.all().map((item) => item.json.description ?? '');\n\nreturn tokens.flatMap(({ name, expires_at }) => {\n  const expires = new Date(expires_at).getTime();\n  if (!expires_at || Number.isNaN(expires)) throw new Error(`No expiry date for ${name}`);\n  if (expires > Date.now() + warningDays * day) return [];\n\n  // The name and date find the task again, so a renewed token gets a new one next year.\n  const marker = `Token ${name} expires on ${date(expires)}.`;\n  if (open.some((description) => description.includes(marker))) return [];\n\n  return [{ json: {\n    label: 'service-token',\n    content: `Renew the Cloudflare token ${name}`,\n    description: `${marker}\\nAfter that, it only works at home or on the VPN.\\n[How to renew it](https://github.com/ZinkNotTheMetal/condolab/blob/main/docs/host-setup/opengym-compose-stack.md#when-a-token-expires)`,\n    due: date(Math.max(expires - 7 * day, Date.now())),\n  } }];\n});\n"
+      },
+      "id": "find-expiring-tokens",
+      "name": "Find expiring tokens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "project": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "labels": "={{ [$json.label] }}",
+        "content": "={{ $json.content }}",
+        "options": {
+          "description": "={{ $json.description }}",
+          "dueDate": "={{ $json.due }}"
+        }
+      },
+      "id": "create-task",
+      "name": "Create task",
+      "type": "n8n-nodes-base.todoist",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "REPLACE",
+          "name": "Todoist"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read service tokens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read service tokens": {
+      "main": [
+        [
+          {
+            "node": "Find open tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find open tasks": {
+      "main": [
+        [
+          {
+            "node": "Find expiring tokens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find expiring tokens": {
+      "main": [
+        [
+          {
+            "node": "Create task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}
