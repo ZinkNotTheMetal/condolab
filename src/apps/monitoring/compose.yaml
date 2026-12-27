@@ -224,9 +224,71 @@ services:
       - /var/lib/containers:/var/lib/containers:ro
       - /dev/disk:/dev/disk:ro
 
+  # For container health, which cAdvisor does not report for Podman.
+  podman-exporter:
+    # Version 2 is for Podman 6. The MS-01 has Podman 5.
+    image: quay.io/navidys/prometheus-podman-exporter:v1.21.4
+    container_name: monitoring-podman-exporter
+    restart: unless-stopped
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
+    environment:
+      CONTAINER_HOST: tcp://monitoring-socket-proxy:2375
+      # It needs a home folder to start, and the image has none.
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9882/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      default:
+      socket:
+
+  # The container socket gives full control over the MS-01, also when it is mounted
+  # read-only. This only lets the exporter list containers, read their resource use, and
+  # follow events.
+  socket-proxy:
+    image: wollomatic/socket-proxy:1.14.0
+    container_name: monitoring-socket-proxy
+    restart: unless-stopped
+    user: "0:0"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=monitoring-podman-exporter
+      - -allowhealthcheck
+      - -allowHEAD=/_ping
+      - -allowGET=/v[0-9.]+/libpod/(_ping|events|containers/json|containers/stats)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - socket
+
 networks:
   # Internal, so replies to clients never leave through this network.
   default:
+    internal: true
+  socket:
     internal: true
   proxy:
     external: true

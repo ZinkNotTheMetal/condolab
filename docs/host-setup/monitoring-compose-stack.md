@@ -22,6 +22,7 @@ The stack definition lives in:
 - `prometheus` for metrics storage
 - `node-exporter` for host metrics
 - `cadvisor` for container metrics
+- `podman-exporter` for container health, through `socket-proxy`
 - `dozzle` for quick live container log inspection
 - `garmin` to copy Garmin Connect data into its own Postgres, `garmin-db`
 
@@ -36,7 +37,7 @@ The stack definition lives in:
 - Alloy reads them from the Podman socket
 - Loki stores the logs
 - Grafana queries Loki through a provisioned data source
-- Prometheus scrapes metrics from node exporter, cAdvisor, Alloy, and itself
+- Prometheus scrapes metrics from node exporter, cAdvisor, Podman exporter, Alloy, and itself
 - Grafana queries Prometheus through a provisioned data source
 
 Application stacks do not need their own collector sidecar for this first host.
@@ -58,6 +59,7 @@ The collector adds labels intended to make early queries useful:
 
 - host CPU, memory, disk, and network from `node_exporter`
 - container CPU, memory, filesystem, and network from `cadvisor`
+- container health and state from `podman-exporter`
 - Prometheus and Alloy self-metrics for pipeline troubleshooting
 
 ## Provisioned dashboard
@@ -84,6 +86,7 @@ Grafana itself.
 | MS-01 CPU hot | The average over 10 minutes stays above 92 °C for 5 minutes |
 | MS-01 NVMe drive hot | The average over 10 minutes stays above 75 °C for 5 minutes |
 | Container missing | A container that ran in the last 3 days has not been running for 10 minutes |
+| Container unhealthy | The health check of a running container keeps failing for 5 minutes. For `qbittorrent-gluetun`, this means that the VPN is down |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
 home or on the VPN.
@@ -97,6 +100,16 @@ An emergency alert repeats every minute for an hour, until you confirm it on the
 - after you remove or rename an app, it alerts until the old container has been gone for
   3 days. Add a silence in Grafana for that name
 - a container that stays down for 3 days is forgotten, and sends a wrong recovery message
+
+**Container unhealthy** covers every container with a health check, so a new app only needs
+one in its Compose file. It ignores names that start with `t-`. These have no health check:
+
+- `qbittorrent-network` only holds a network
+- `monitoring-garmin`
+- `healthchecks-app`, which has its own alert in Healthchecks.io
+
+The container socket gives full control over the MS-01, so `podman-exporter` does not get it.
+`socket-proxy` only lets it list containers, read their resource use, and follow events.
 
 Grafana runs on the MS-01, so it cannot report that the MS-01 or the internet is down.
 
@@ -160,7 +173,7 @@ are saved too, but have no panels yet.
 - Grafana is routed through Traefik as `https://grafana.zinkzone.tech`
 - Dozzle is routed through Traefik as `https://dozzle.zinkzone.tech`
 - Loki stays private inside the monitoring stack network
-- Prometheus, Alloy, node exporter, and cAdvisor stay private inside the
+- Prometheus, Alloy, node exporter, cAdvisor, and Podman exporter stay private inside the
   monitoring stack network
 - Grafana and Dozzle also have their own addresses, listed in
   [Apps](../../src/apps/README.md)
