@@ -47,7 +47,8 @@ Set `platform_doco_cd_remote_enabled` to `false` in
 `just doco-cd-ms01`. This deletes the key and the Docker context from the MS-01.
 Pi-hole keeps running, but `doco-cd` can no longer update it.
 
-Remove `src/apps/pihole` from `main` as well, or `doco-cd` reports an error for it.
+Remove `src/apps/pihole` and `src/apps/healthchecks-dns` from `main` as well, or `doco-cd`
+reports an error for them.
 Also delete the `doco-cd` line from `~/.ssh/authorized_keys` on the Pi.
 
 ## Blocklists
@@ -88,5 +89,6 @@ The web page is `https://pihole.zinkzone.tech`. If Traefik or DNS is down, use
 
 ## Related docs
 
+- [Healthchecks for DNS](../../src/apps/healthchecks-dns/README.md)
 - [Platform deployment](platform-deployment.md)
 - [Container updates](container-updates.md)

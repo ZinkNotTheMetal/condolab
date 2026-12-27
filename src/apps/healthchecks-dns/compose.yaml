@@ -1,0 +1,29 @@
+name: healthchecks-dns
+
+services:
+  app:
+    image: curlimages/curl:8.24.0
+    container_name: healthchecks-dns-app
+    restart: unless-stopped
+    init: true
+    # Reaches Pi-hole on 127.0.0.1. The ping itself uses the DNS servers of the Pi, not Pi-hole.
+    network_mode: host
+    environment:
+      PING_URL: ${HEALTHCHECK_PINGURL_DNS}
+    # More often than the check expects, so one failed ping does not cause an alert.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          if timeout 10 nslookup example.com 127.0.0.1 > /dev/null 2>&1; then
+            curl -fsS -m 10 --retry 3 -o /dev/null "$$PING_URL"
+          else
+            echo "Pi-hole did not answer, so no ping was sent"
+          fi
+          sleep 120
+        done
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
