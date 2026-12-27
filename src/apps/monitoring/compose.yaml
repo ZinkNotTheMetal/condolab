@@ -133,7 +133,7 @@ services:
       - /condolab-data-zfs/databases/monitoring/garmin:/var/lib/postgresql
 
   dozzle:
-    image: amir20/dozzle:v11.6.5
+    image: amir20/dozzle:v11.6.7
     container_name: monitoring-dozzle
     restart: unless-stopped
     healthcheck:
