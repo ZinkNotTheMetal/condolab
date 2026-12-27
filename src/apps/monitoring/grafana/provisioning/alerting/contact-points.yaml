@@ -1,0 +1,23 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Pushover
+    receivers:
+      - uid: pushover
+        type: pushover
+        settings: &pushover
+          userKey: $PUSHOVER_WZ_USERKEY
+          apiToken: $PUSHOVER_APITOKEN_GRAFANA
+          title: '{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ .CommonLabels.alertname }}'
+          message: |-
+            {{ range .Alerts }}{{ if eq .Status "resolved" }}Fixed: {{ end }}{{ .Annotations.summary }}
+            {{ end }}
+  # For events, such as a restart. There is nothing to recover from.
+  - orgId: 1
+    name: Pushover events
+    receivers:
+      - uid: pushover-events
+        type: pushover
+        disableResolveMessage: true
+        settings: *pushover
