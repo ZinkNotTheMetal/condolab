@@ -23,6 +23,7 @@ The stack definition lives in:
 - `node-exporter` for host metrics
 - `cadvisor` for container metrics
 - `snmp-exporter` for the health and free space of the NAS
+- `smartctl-exporter` for the wear and errors of the NVMe drives
 - `podman-exporter` for container health, through `socket-proxy`
 - `dozzle` for quick live container log inspection
 - `garmin` to copy Garmin Connect data into its own Postgres, `garmin-db`
@@ -94,6 +95,10 @@ Grafana itself.
 | NAS drive failing | A drive is failing for 1 minute. Emergency priority |
 | NAS drive hot | The average over 10 minutes stays above 55 °C for 5 minutes |
 | NAS hardware problem | A fan, the power supply, the system or the health of a drive has a problem for 5 minutes |
+| NAS share not mounted | The NAS answers, but a share is not mounted on the MS-01 for 10 minutes |
+| NVMe drive failing | The drive reports a critical problem for 1 minute. Emergency priority |
+| NVMe drive worn | 80% of the rated life is used |
+| NVMe drive errors | The drive could not read or write some data in the last day |
 | Container unhealthy | The health check of a running container keeps failing for 5 minutes. For `qbittorrent-gluetun`, this means that the VPN is down |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
@@ -149,6 +154,9 @@ Without them, the monitoring stack is not deployed.
 
 The size of the ZFS pool is written in `rules.yaml`, because no metric has it. Change it after
 you replace the drives with larger ones.
+
+A new NVMe drive or NAS share needs to be added by hand: the drive in `compose.yaml`, and the
+share in the rule **NAS share not mounted**.
 
 ## Garmin
 
