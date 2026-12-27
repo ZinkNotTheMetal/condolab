@@ -93,7 +93,7 @@ tasks, which it finds by how their titles start:
 | `Flight: Check-in` | Due the day before the flight, if Trek has a booking of the type flight |
 | `Not flying?` | Removed if Trek has a flight |
 | `5 days?` | Removed if the trip is shorter than 5 days |
-| `International?` | Removed if all places are close together and in a time zone of the United States |
+| `International` | Every task that starts like this is removed if the trip is in the United States: all places are close together and in one of its time zones, and it is not a cruise. They come back if the trip changes |
 
 Tasks are only removed when the list is made, and those for the weather only if the forecast
 covers the whole trip. If it turns cold, freezing or rainy later, they come back.
