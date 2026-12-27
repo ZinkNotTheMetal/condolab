@@ -1,0 +1,10 @@
+# The login for the NAS. The modules are in the default snmp.yml of the image.
+auths:
+  nas:
+    version: 3
+    security_level: authPriv
+    username: ${SYNOLOGY_SNMP_USERNAME}
+    password: ${SYNOLOGY_SNMP_AUTH_PASSWORD}
+    auth_protocol: SHA
+    priv_protocol: AES
+    priv_password: ${SYNOLOGY_SNMP_PRIV_PASSWORD}
