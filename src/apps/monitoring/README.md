@@ -10,6 +10,7 @@ Centralized logging and metrics stack for the condo lab.
 - `prometheus` for metrics storage and queries
 - `node-exporter` for host CPU, memory, filesystem, and network metrics
 - `cadvisor` for container CPU, memory, filesystem, and network metrics
+- `podman-exporter` and `socket-proxy` for container health
 - `dozzle` for fast operator log inspection from the Docker socket
 - `intel-gpu-exporter` for Intel iGPU metrics
 - `garmin` and `garmin-db` for Garmin health and training data

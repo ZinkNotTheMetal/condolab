@@ -192,6 +192,40 @@ groups:
               conditions:
                 - evaluator: { type: gt, params: [0] }
 
+      - uid: ms01-container-unhealthy
+        title: Container unhealthy
+        condition: problem
+        # 1 is unhealthy. Containers that are starting, stopped or have no health check do not count.
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            {{ if eq $labels.name "qbittorrent-gluetun" }}The VPN of qBittorrent is down. Gluetun
+            has been unhealthy for 5 minutes, and downloads have stopped.{{ else }}Container
+            {{ $labels.name }} has been unhealthy for 5 minutes on the MS-01.{{ end }}
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                max by (name) (
+                  (podman_container_health{job="podman"} == bool 1)
+                  * on (id) (podman_container_state{job="podman"} == bool 2)
+                  * on (id) group_left (name) podman_container_info{job="podman", name!~"t-.*"}
+                )
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
   - orgId: 1
     name: storage
     folder: Condolab

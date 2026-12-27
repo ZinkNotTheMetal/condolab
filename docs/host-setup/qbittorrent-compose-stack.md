@@ -59,6 +59,12 @@ install it prints a temporary password at every start until you set one:
 - the Gluetun firewall stays active while Gluetun is replaced, so qBittorrent has
   no connection without the VPN
 
+## Alert
+
+Gluetun reconnects by itself when the VPN fails. If it stays unhealthy for 5 minutes, Grafana
+sends **Container unhealthy** through Pushover. See
+[Monitoring](monitoring-compose-stack.md#alerts).
+
 ## Troubleshooting
 
 - **Gluetun reports `TLS key negotiation failed`:** its list of VPN servers is
