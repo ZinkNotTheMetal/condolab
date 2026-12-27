@@ -1,0 +1,23 @@
+name: healthchecks
+
+services:
+  app:
+    image: curlimages/curl:8.24.0
+    container_name: healthchecks-app
+    restart: unless-stopped
+    init: true
+    environment:
+      PING_URL: ${HEALTHCHECK_PINGURL_MS01}
+    # More often than the check expects, so one failed ping does not cause an alert.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          curl -fsS -m 10 --retry 3 -o /dev/null "$$PING_URL"
+          sleep 120
+        done
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
