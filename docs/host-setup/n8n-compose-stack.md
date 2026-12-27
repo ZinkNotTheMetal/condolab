@@ -87,7 +87,7 @@ tasks, which it finds by how their titles start:
 | Task in the template | What happens |
 | --- | --- |
 | `Check Weather` | Gets the days until the trip, the forecast for each day, and a summary by Ollama. Due the day before the trip |
-| `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 45 °F or colder. Removed above 50 °F |
+| `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 62 °F or colder. Removed above 62 °F |
 | `Freezing Weather?` | The same, but yes is below 32 °F. Removed above 36 °F |
 | `Bad Weather?: Rain Coat` | Gets a yes or no with the highest chance of rain. Yes is 40% or more. Removed below 20% without snow |
 | `Flight: Check-in` | Due the day before the flight, if Trek has a booking of the type flight |
