@@ -88,14 +88,15 @@ tasks, which it finds by how their titles start:
 | --- | --- |
 | `Check Weather` | Gets the days until the trip, the forecast for each day, and a summary by Ollama. Due the day before the trip |
 | `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 45 °F or colder. Removed above 50 °F |
+| `Freezing Weather?` | The same, but yes is below 32 °F. Removed above 36 °F |
 | `Bad Weather?: Rain Coat` | Gets a yes or no with the highest chance of rain. Yes is 40% or more. Removed below 20% without snow |
 | `Flight: Check-in` | Due the day before the flight, if Trek has a booking of the type flight |
 | `Not flying?` | Removed if Trek has a flight |
 | `5 days?` | Removed if the trip is shorter than 5 days |
 | `International?` | Removed if all places are close together and in a time zone of the United States |
 
-Tasks are only removed when the list is made, and the two for the weather only if the forecast
-covers the whole trip. If it turns cold or rainy later, they come back.
+Tasks are only removed when the list is made, and those for the weather only if the forecast
+covers the whole trip. If it turns cold, freezing or rainy later, they come back.
 
 The weather is updated every morning until the trip starts. If the trip moves, the due dates
 move too. To change what is on the list, change the template, but keep the start of these titles.
