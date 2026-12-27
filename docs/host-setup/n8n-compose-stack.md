@@ -95,8 +95,8 @@ tasks, which it finds by how their titles start:
 | `5 days?` | Removed if the trip is shorter than 5 days |
 | `International` | Every task that starts like this is removed if the trip is in the United States: all places are close together and in one of its time zones, and it is not a cruise. They come back if the trip changes |
 
-Tasks are only removed when the list is made, and those for the weather only if the forecast
-covers the whole trip. If it turns cold, freezing or rainy later, they come back.
+Each of these is only removed once, so a task that you add again stays. Those for the weather
+are removed when the forecast covers the whole trip. If it turns cold, freezing or rainy later, they come back.
 
 The weather is updated every morning until the trip starts. If the trip moves, the due dates
 move too. To change what is on the list, change the template, but keep the start of these titles.
