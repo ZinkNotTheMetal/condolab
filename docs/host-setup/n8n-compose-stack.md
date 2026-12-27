@@ -47,6 +47,7 @@ them, so import them by hand. After a change in n8n, export the workflow and upd
 | --- | --- |
 | `ms01-restart.json` | Creates a Todoist task when a new kernel is waiting for a restart of the MS-01, and completes it after the restart |
 | `service-tokens.json` | Looks at the Cloudflare service tokens every Monday, and creates a Todoist task 30 days before one expires |
+| `workflow-failed.json` | Sends a Pushover notification when another workflow fails |
 
 The tasks are found again by their labels, `ms01-restart` and `service-token`, so keep the
 labels. If you complete the restart task without a restart, it comes back within about a day.
@@ -66,13 +67,31 @@ Complete a token task only after you renewed the token, or it comes back the nex
    | Header Auth | `Grafana webhook` | Name `Authorization`, value `Bearer ` and then `N8N_WEBHOOK_TOKEN` |
    | Bearer Auth | `Cloudflare service tokens` | The Cloudflare API token |
 
-4. Import both files. Select the credential in each node that needs one, and the Todoist
+4. Import `ms01-restart.json` and `service-tokens.json`. Select the credential in each node that needs one, and the Todoist
    project in both **Create task** nodes.
 5. In **Service token expiry**, enter the Cloudflare account ID in the **Settings** node.
 6. Run **Service token expiry** once by hand, then publish both workflows.
+7. Set up the notifications below.
 
 To test the connection from Grafana, open **Alerting > Contact points** and test
 `n8n restart task`. It must succeed, and creates no task.
+
+### When a workflow fails
+
+`Workflow failed` sends the name of the workflow, the step, the error and a link to an iPhone.
+The link only opens at home or on the VPN. An error can contain data from the workflow.
+
+1. In Pushover, create an application named `n8n`. In n8n, add a **Pushover API** credential
+   with the API token of that application.
+2. Import `workflow-failed.json`. In **Send to Pushover**, select the credential and enter
+   the user key of the Pushover account, which is `PUSHOVER_WZ_USERKEY` in Infisical.
+3. Publish it.
+
+**Do this for every new workflow:** open its settings, select `Workflow failed` as the **Error
+workflow**, save, and publish. n8n does not do this by itself.
+
+It only reports runs that start by themselves, not runs that you start in the editor. It
+cannot report that n8n is down, or that a workflow never started.
 
 ## Related docs
 
