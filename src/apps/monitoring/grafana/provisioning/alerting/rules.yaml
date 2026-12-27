@@ -24,7 +24,8 @@ groups:
             datasourceUid: prometheus
             model:
               refId: up
-              expr: up
+              # The NAS has its own alert.
+              expr: up{job!="nas"}
               instant: true
           - refId: down
             datasourceUid: __expr__
@@ -181,6 +182,230 @@ groups:
                   unless on(name) container_last_seen{job="cadvisor"}
                 )
                 and on() (up{job="cadvisor"} == 1)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+  - orgId: 1
+    name: storage
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: storage-filling
+        title: Storage 80% full
+        condition: problem
+        # 1.931e12 is the size of the ZFS pool, which has no metric. Change it here and below when the
+        # pool changes.
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The {{ $labels.storage }} is {{ printf "%.0f" $values.value.Value }}% full.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                max by (storage) (
+                  label_replace(100 * (1 - raidFreeSize{job="nas", raidName=~"Volume.*"} / raidTotalSize), "storage", "NAS", "", "")
+                  or label_replace(100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint="/"} / node_filesystem_size_bytes), "storage", "boot drive of the MS-01", "", "")
+                  or label_replace(100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint="/condolab-data-zfs", fstype="zfs"} / 1.931e12), "storage", "ZFS pool of the MS-01", "", "")
+                )
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [80] }
+
+      - uid: storage-full
+        title: Storage 90% full
+        condition: problem
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            The {{ $labels.storage }} is {{ printf "%.0f" $values.value.Value }}% full. Free up space soon.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                max by (storage) (
+                  label_replace(100 * (1 - raidFreeSize{job="nas", raidName=~"Volume.*"} / raidTotalSize), "storage", "NAS", "", "")
+                  or label_replace(100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint="/"} / node_filesystem_size_bytes), "storage", "boot drive of the MS-01", "", "")
+                  or label_replace(100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint="/condolab-data-zfs", fstype="zfs"} / 1.931e12), "storage", "ZFS pool of the MS-01", "", "")
+                )
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+
+  - orgId: 1
+    name: nas
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: nas-down
+        title: NAS does not answer
+        condition: problem
+        # A restart of the NAS takes less than this.
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            The NAS has not answered for 10 minutes. It may be off, or SNMP may be off.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                up{job="nas"} and on() (up{job="snmp-exporter"} == 1)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+      - uid: nas-raid
+        title: NAS RAID problem
+        condition: problem
+        # 11 is degraded and 12 is crashed. The others are normal or work in progress, such as a scrub.
+        for: 1m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            {{ $labels.raidName }} on the NAS is degraded or crashed. Check Storage Manager in DSM.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                raidStatus{job="nas"} >= 11 <= 12
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: nas-drive
+        title: NAS drive failing
+        condition: problem
+        for: 1m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            {{ $labels.diskID }} in the NAS is failing. Check Storage Manager in DSM.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                diskStatus{job="nas"} >= 4 or diskHealthStatus{job="nas"} >= 3
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: nas-drive-hot
+        title: NAS drive hot
+        condition: problem
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            {{ $labels.diskID }} in the NAS has been {{ printf "%.0f" $values.value.Value }} degrees on average over
+            10 minutes.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                avg_over_time(diskTemperature{job="nas"}[10m])
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [55] }
+
+      - uid: nas-hardware
+        title: NAS hardware problem
+        condition: problem
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The NAS reports a problem with its {{ $labels.part }}. Check DSM.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                label_replace(systemStatus{job="nas"} == 2, "part", "system", "", "") or
+                label_replace(powerStatus{job="nas"} == 2, "part", "power supply", "", "") or
+                label_replace(systemFanStatus{job="nas"} == 2, "part", "system fan", "", "") or
+                label_replace(cpuFanStatus{job="nas"} == 2, "part", "CPU fan", "", "") or
+                label_replace(max(diskHealthStatus{job="nas"} == 2), "part", "health of a drive", "", "")
               instant: true
           - refId: problem
             datasourceUid: __expr__

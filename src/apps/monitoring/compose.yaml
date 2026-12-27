@@ -194,9 +194,38 @@ services:
       start_period: 60s
     command:
       - --path.rootfs=/host
+      # The default list plus nfs, because the NAS reports its own free space.
+      - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nfs4?|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|erofs|sysfs|tracefs)$$
     pid: host
     volumes:
       - /:/host:ro,rslave
+      # Podman leaves this out of the line above, which gives the free space of the boot drive.
+      - /condolab-data-zfs:/host/condolab-data-zfs:ro,rslave
+
+  snmp-exporter:
+    image: prom/snmp-exporter:v0.31.0
+    container_name: monitoring-snmp-exporter
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9116/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    command:
+      - --config.file=/etc/snmp_exporter/snmp.yml
+      - --config.file=/etc/snmp_exporter/auth.yaml
+      - --config.expand-environment-variables
+    environment:
+      SYNOLOGY_SNMP_USERNAME: ${SYNOLOGY_SNMP_USERNAME}
+      SYNOLOGY_SNMP_AUTH_PASSWORD: ${SYNOLOGY_SNMP_AUTH_PASSWORD}
+      SYNOLOGY_SNMP_PRIV_PASSWORD: ${SYNOLOGY_SNMP_PRIV_PASSWORD}
+    volumes:
+      - ./snmp-exporter/auth.yaml:/etc/snmp_exporter/auth.yaml:ro
+    networks:
+      default:
+      # Only to reach the NAS.
+      proxy:
 
   cadvisor:
     image: ghcr.io/google/cadvisor:0.61.1

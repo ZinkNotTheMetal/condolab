@@ -22,6 +22,7 @@ The stack definition lives in:
 - `prometheus` for metrics storage
 - `node-exporter` for host metrics
 - `cadvisor` for container metrics
+- `snmp-exporter` for the health and free space of the NAS
 - `dozzle` for quick live container log inspection
 - `garmin` to copy Garmin Connect data into its own Postgres, `garmin-db`
 
@@ -84,6 +85,13 @@ Grafana itself.
 | MS-01 CPU hot | The average over 10 minutes stays above 92 °C for 5 minutes |
 | MS-01 NVMe drive hot | The average over 10 minutes stays above 75 °C for 5 minutes |
 | Container missing | A container that ran in the last 3 days has not been running for 10 minutes |
+| Storage 80% full | The NAS, the ZFS pool or the boot drive, for 10 minutes |
+| Storage 90% full | The same, with emergency priority |
+| NAS does not answer | No answer over SNMP for 10 minutes. Emergency priority |
+| NAS RAID problem | Degraded or crashed for 1 minute. Emergency priority |
+| NAS drive failing | A drive is failing for 1 minute. Emergency priority |
+| NAS drive hot | The average over 10 minutes stays above 55 °C for 5 minutes |
+| NAS hardware problem | A fan, the power supply, the system or the health of a drive has a problem for 5 minutes |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
 home or on the VPN.
@@ -112,6 +120,22 @@ To send a test, open **Alerting > Contact points** in Grafana and test `Pushover
 To add an alert, add a rule to `rules.yaml` with a `summary`, which becomes the message.
 The label `type: event` is for something that happens once, and leaves out the recovery
 message. The label `priority: emergency` is for outages and data risk.
+
+## NAS
+
+Prometheus reads the Synology NAS every minute through `snmp-exporter`, with SNMPv3. These
+settings are in DSM under **Control Panel > Terminal & SNMP > SNMP**, not in Git:
+
+- SNMPv3 on, with SHA, and SNMP privacy on, with AES
+- SNMPv1 and SNMPv2c off, because they send everything unencrypted
+- if the firewall is on, UDP port 161 open to `192.168.0.7` only
+
+The login is in the `apps` project in Infisical, under Production:
+`SYNOLOGY_SNMP_USERNAME`, `SYNOLOGY_SNMP_AUTH_PASSWORD` and `SYNOLOGY_SNMP_PRIV_PASSWORD`.
+Without them, the monitoring stack is not deployed.
+
+The size of the ZFS pool is written in `rules.yaml`, because no metric has it. Change it after
+you replace the drives with larger ones.
 
 ## Garmin
 
