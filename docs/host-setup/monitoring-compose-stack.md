@@ -73,6 +73,14 @@ Grafana auto-loads an **MS01 Overview** dashboard that includes:
 - warning and error log volume over time
 - a logs panel you can open and inspect directly for warning and error events
 
+The **Storage** dashboard shows the health, free space, temperatures and wear of the NAS, the
+ZFS pool and the drives of the MS-01.
+
+## How long data is kept
+
+- Loki keeps logs for 90 days, set by `retention_period` in `loki/config.yaml`
+- Prometheus keeps metrics for 15 days, which is its default
+
 ## Alerts
 
 Grafana sends alerts to an iPhone through [Pushover](https://pushover.net). The rules,
@@ -152,8 +160,8 @@ The login is in the `apps` project in Infisical, under Production:
 `SYNOLOGY_SNMP_USERNAME`, `SYNOLOGY_SNMP_AUTH_PASSWORD` and `SYNOLOGY_SNMP_PRIV_PASSWORD`.
 Without them, the monitoring stack is not deployed.
 
-The size of the ZFS pool is written in `rules.yaml`, because no metric has it. Change it after
-you replace the drives with larger ones.
+The size of the ZFS pool is written in `rules.yaml` and `storage.json`, because no metric has
+it. Change it after you replace the drives with larger ones.
 
 A new NVMe drive or NAS share needs to be added by hand: the drive in `compose.yaml`, and the
 share in the rule **NAS share not mounted**.
