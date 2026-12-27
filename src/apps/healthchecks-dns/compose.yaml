@@ -21,7 +21,7 @@ services:
           else
             echo "Pi-hole did not answer, so no ping was sent"
           fi
-          sleep 120
+          sleep 60
         done
     cap_drop:
       - ALL
