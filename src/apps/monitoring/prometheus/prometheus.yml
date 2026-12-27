@@ -62,7 +62,7 @@ scrape_configs:
         replacement: monitoring-snmp-exporter:9116
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: diskSMART.*|serialNumber|service.*
+        regex: diskSMART.*|serialNumber|service.*|storageIODeviceSerial
         action: drop
 
   - job_name: smartctl
