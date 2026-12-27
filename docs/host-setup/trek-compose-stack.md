@@ -85,6 +85,12 @@ home and on the VPN.
 Install **TREK Travel Planner** from the App Store or Google Play and enter
 `trek.zinkzone.tech`. The app shows the Cloudflare sign-in when it is needed.
 
+## Packing lists
+
+[n8n](n8n-compose-stack.md#packing-lists-for-trips) creates a packing list in Todoist before
+each trip. It reads the trips with an API key that cannot change anything. Trek cannot reach
+n8n.
+
 ## Notes
 
 - Trek is on its own network, and cannot reach the home network or other apps. See

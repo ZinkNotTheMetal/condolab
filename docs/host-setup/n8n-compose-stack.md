@@ -47,6 +47,7 @@ them, so import them by hand. After a change in n8n, export the workflow and upd
 | --- | --- |
 | `ms01-restart.json` | Creates a Todoist task when a new kernel is waiting for a restart of the MS-01, and completes it after the restart |
 | `service-tokens.json` | Looks at the Cloudflare service tokens every Monday, and creates a Todoist task 30 days before one expires |
+| `trip-packing-list.json` | Copies a Todoist packing template 3 days before a trip in Trek, and adds the weather every morning |
 | `workflow-failed.json` | Sends a Pushover notification when another workflow fails |
 
 The tasks are found again by their labels, `ms01-restart` and `service-token`, so keep the
@@ -76,6 +77,41 @@ Complete a token task only after you renewed the token, or it comes back the nex
 To test the connection from Grafana, open **Alerting > Contact points** and test
 `n8n restart task`. It must succeed, and creates no task.
 
+### Packing lists for trips
+
+Every morning at 8:00, `Trip packing list` reads the trips in Trek. Three days before a trip,
+it copies the Todoist template and names the new project `Pack for` and the trip. Then it
+fills in these tasks, which it finds by how their titles start:
+
+| Task in the template | What happens |
+| --- | --- |
+| `Check Weather` | Gets the days until the trip, the forecast for each day, and a summary by Ollama. Due the day before the trip |
+| `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 45 °F or colder |
+| `Bad Weather?: Rain Coat` | Gets a yes or no with the highest chance of rain. Yes is 40% or more |
+| `Flight: Check-in` | Due the day before the flight, if Trek has a booking of the type flight |
+| `Not flying?` | Removed if Trek has a flight |
+| `5 days?` | Removed if the trip is shorter than 5 days |
+
+The weather is updated every morning until the trip starts. If the trip moves, the due dates
+move too. To change what is on the list, change the template, but keep the start of these titles.
+
+1. In Trek, open **Settings > Integrations** on a computer. Under **API Keys**, create a key
+   named `n8n`. It only needs `trips`, `days`, `places`, `reservations` and `accommodations`.
+   It is shown once.
+2. In n8n, save it as a **Bearer Auth** credential named `Trek`.
+3. Import `trip-packing-list.json`. Select `Trek` in **Read trips** and **Read trip**, and
+   `Todoist` in **Read projects**, **Copy the template**, **Read tasks** and **Change tasks**.
+4. In **Settings**, enter the ID of the template as `templateId`. It starts with `UT_`.
+   `daysBefore` sets how early the list is created.
+5. Select the error workflow, and publish.
+
+- The weather comes from [Open-Meteo](https://open-meteo.com), which only gets the coordinates.
+  It is for one place: the hotel, or the middle of all places. It is not right for a trip
+  with stops that are far apart
+- A list that you delete or archive does not come back. n8n only remembers this for runs that
+  start by themselves
+- Todoist Free allows 5 projects. If there is no room, the workflow fails
+
 ### When a workflow fails
 
 `Workflow failed` sends the name of the workflow, the step, the error and a link to an iPhone.
@@ -96,6 +132,7 @@ cannot report that n8n is down, or that a workflow never started.
 ## Related docs
 
 - [Monitoring Compose stack](monitoring-compose-stack.md#restart-check)
+- [Trek Compose stack](trek-compose-stack.md)
 
 - [Traefik Compose stack](traefik-compose-stack.md)
 - [Ollama Compose stack](ollama-compose-stack.md)
