@@ -80,9 +80,23 @@ Grafana itself.
 | --- | --- |
 | Monitoring target down | Prometheus gets no data from a target, or Grafana gets none from Prometheus, for 5 minutes |
 | MS-01 restarted | The MS-01 started within the last 15 minutes. It has no recovery message |
+| ZFS pool not online | The pool `condolab` is degraded, failed or gone for 1 minute. Emergency priority |
+| MS-01 CPU hot | The average over 10 minutes stays above 92 °C for 5 minutes |
+| MS-01 NVMe drive hot | The average over 10 minutes stays above 75 °C for 5 minutes |
+| Container missing | A container that ran in the last 3 days has not been running for 10 minutes |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
 home or on the VPN.
+
+An emergency alert repeats every minute for an hour, until you confirm it on the phone.
+
+**Container missing** learns the containers by itself, so a new app needs no change here:
+
+- it ignores containers that are not part of a Compose project, and projects that start with
+  `t-`, which are for tests
+- after you remove or rename an app, it alerts until the old container has been gone for
+  3 days. Add a silence in Grafana for that name
+- a container that stays down for 3 days is forgotten, and sends a wrong recovery message
 
 Grafana runs on the MS-01, so it cannot report that the MS-01 or the internet is down.
 
@@ -97,7 +111,7 @@ To send a test, open **Alerting > Contact points** in Grafana and test `Pushover
 
 To add an alert, add a rule to `rules.yaml` with a `summary`, which becomes the message.
 The label `type: event` is for something that happens once, and leaves out the recovery
-message.
+message. The label `priority: emergency` is for outages and data risk.
 
 ## Garmin
 

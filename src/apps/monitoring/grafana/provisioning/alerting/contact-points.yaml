@@ -21,3 +21,15 @@ contactPoints:
         type: pushover
         disableResolveMessage: true
         settings: *pushover
+  # Repeats every minute for an hour, until it is confirmed on the phone.
+  - orgId: 1
+    name: Pushover emergency
+    receivers:
+      - uid: pushover-emergency
+        type: pushover
+        settings:
+          <<: *pushover
+          priority: "2"
+          okPriority: "0"
+          retry: "60"
+          expire: "3600"

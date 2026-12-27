@@ -12,3 +12,6 @@ policies:
       - receiver: Pushover events
         object_matchers:
           - [type, "=", event]
+      - receiver: Pushover emergency
+        object_matchers:
+          - [priority, "=", emergency]

@@ -67,3 +67,126 @@ groups:
               expression: uptime
               conditions:
                 - evaluator: { type: lt, params: [900] }
+
+      - uid: ms01-zfs-pool
+        title: ZFS pool not online
+        condition: problem
+        # The second part of the query is for a pool that is gone, which has no state at all.
+        for: 1m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            The ZFS pool condolab is not online. A drive may have failed. Run "zpool status" on the
+            MS-01.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                sum(node_zfs_zpool_state{job="node", zpool="condolab", state="online"})
+                or on() (0 * (up{job="node"} == 1))
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+      - uid: ms01-cpu-hot
+        title: MS-01 CPU hot
+        condition: problem
+        # Short peaks of 100 are normal, so this uses the average.
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The CPU of the MS-01 has been {{ printf "%.0f" $values.value.Value }} degrees on average
+            over 10 minutes.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                max(avg_over_time(node_hwmon_temp_celsius{job="node", chip="platform_coretemp_0", sensor="temp1"}[10m]))
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [92] }
+
+      - uid: ms01-nvme-hot
+        title: MS-01 NVMe drive hot
+        condition: problem
+        # temp1 is the drive itself. The other sensors have no limit, and one is often above 80.
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            Drive {{ $labels.chip }} in the MS-01 has been {{ printf "%.0f" $values.value.Value }} degrees
+            on average over 10 minutes.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                max by (chip) (avg_over_time(node_hwmon_temp_celsius{job="node", chip=~"nvme.*", sensor="temp1"}[10m]))
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [75] }
+
+      - uid: ms01-container-missing
+        title: Container missing
+        condition: problem
+        # Containers that ran in the last 3 days and do not run now. Test stacks start with "t-".
+        # Updates by doco-cd take less than this.
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            Container {{ $labels.name }} is not running on the MS-01.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                (
+                  count by (name) (last_over_time(container_last_seen{job="cadvisor", container_label_com_docker_compose_project!~"|t-.*"}[3d]))
+                  unless on(name) container_last_seen{job="cadvisor"}
+                )
+                and on() (up{job="cadvisor"} == 1)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
