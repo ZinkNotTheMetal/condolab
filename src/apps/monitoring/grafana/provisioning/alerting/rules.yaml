@@ -1,0 +1,71 @@
+apiVersion: 1
+
+# PBFA97CFB590B2093 is the ID that Grafana makes from the name "Prometheus". Do not set
+# another one in the data source: Grafana does not start when the ID of an existing one changes.
+groups:
+  - orgId: 1
+    name: monitoring
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: monitoring-target-down
+        title: Monitoring target down
+        condition: down
+        # Updates by doco-cd take less than this.
+        for: 5m
+        # Also covers Prometheus itself.
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: >-
+            {{ if $labels.job }}Prometheus gets no data from {{ $labels.job }}.{{ else }}Grafana
+            gets no data from Prometheus.{{ end }}
+        data:
+          - refId: up
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              refId: up
+              expr: up
+              instant: true
+          - refId: down
+            datasourceUid: __expr__
+            model:
+              refId: down
+              type: threshold
+              expression: up
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+  - orgId: 1
+    name: ms01
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: ms01-restarted
+        title: MS-01 restarted
+        condition: recent
+        for: 0s
+        # "Monitoring target down" already covers missing data.
+        noDataState: OK
+        execErrState: OK
+        labels:
+          type: event
+        annotations:
+          summary: The MS-01 started again within the last 15 minutes.
+        data:
+          - refId: uptime
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              refId: uptime
+              expr: node_time_seconds{job="node"} - node_boot_time_seconds{job="node"}
+              instant: true
+          - refId: recent
+            datasourceUid: __expr__
+            model:
+              refId: recent
+              type: threshold
+              expression: uptime
+              conditions:
+                - evaluator: { type: lt, params: [900] }

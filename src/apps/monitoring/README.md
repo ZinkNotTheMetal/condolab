@@ -28,6 +28,7 @@ early platform services can be debugged before more apps are added.
 - `grafana/provisioning/datasources/loki.yaml`
 - `grafana/provisioning/datasources/prometheus.yaml`
 - `grafana/provisioning/dashboards/monitoring.yaml`
+- `grafana/provisioning/alerting/`
 - `grafana/dashboards/ms01-overview.json`
 - `prometheus/prometheus.yml`
 

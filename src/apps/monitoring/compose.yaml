@@ -69,6 +69,8 @@ services:
       GF_SERVER_ROOT_URL: https://grafana.zinkzone.tech
       GF_PLUGINS_PREINSTALL: marcusolsson-hourly-heatmap-panel@2.0.1
       GARMIN_POSTGRES_PASSWORD: ${GARMIN_POSTGRES_PASSWORD}
+      PUSHOVER_WZ_USERKEY: ${PUSHOVER_WZ_USERKEY}
+      PUSHOVER_APITOKEN_GRAFANA: ${PUSHOVER_APITOKEN_GRAFANA}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/etc/grafana/dashboards:ro

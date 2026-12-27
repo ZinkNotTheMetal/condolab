@@ -69,6 +69,36 @@ Grafana auto-loads an **MS01 Overview** dashboard that includes:
 - warning and error log volume over time
 - a logs panel you can open and inspect directly for warning and error events
 
+## Alerts
+
+Grafana sends alerts to an iPhone through [Pushover](https://pushover.net). The rules,
+contact points, and policies are in
+`src/apps/monitoring/grafana/provisioning/alerting/`, so they cannot be changed in
+Grafana itself.
+
+| Alert | When |
+| --- | --- |
+| Monitoring target down | Prometheus gets no data from a target, or Grafana gets none from Prometheus, for 5 minutes |
+| MS-01 restarted | The MS-01 started within the last 15 minutes. It has no recovery message |
+
+An alert that stays active is sent again after a day. Links in an alert only open at
+home or on the VPN.
+
+Grafana runs on the MS-01, so it cannot report that the MS-01 or the internet is down.
+
+It needs two secrets in the `apps` project in Infisical, under Production:
+
+- `PUSHOVER_WZ_USERKEY` is the user key of the Pushover account
+- `PUSHOVER_APITOKEN_GRAFANA` is the API token of the Pushover application for Grafana
+
+Add both before you deploy. Without them, the monitoring stack is not deployed.
+
+To send a test, open **Alerting > Contact points** in Grafana and test `Pushover`.
+
+To add an alert, add a rule to `rules.yaml` with a `summary`, which becomes the message.
+The label `type: event` is for something that happens once, and leaves out the recovery
+message.
+
 ## Garmin
 
 [Garmin Grafana](https://github.com/arpanghosh8453/garmin-grafana) checks Garmin
