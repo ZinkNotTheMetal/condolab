@@ -80,17 +80,22 @@ To test the connection from Grafana, open **Alerting > Contact points** and test
 ### Packing lists for trips
 
 Every morning at 8:00, `Trip packing list` reads the trips in Trek. Three days before a trip,
-it copies the Todoist template and names the new project `Pack for` and the trip. Then it
-fills in these tasks, which it finds by how their titles start:
+it copies the Todoist template and names the new project `Pack for` and the trip. The project
+description gets the dates, the number of days and a weather briefing. Then it fills in these
+tasks, which it finds by how their titles start:
 
 | Task in the template | What happens |
 | --- | --- |
 | `Check Weather` | Gets the days until the trip, the forecast for each day, and a summary by Ollama. Due the day before the trip |
-| `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 45 °F or colder |
-| `Bad Weather?: Rain Coat` | Gets a yes or no with the highest chance of rain. Yes is 40% or more |
+| `Cold Weather?` | Gets a yes or no with the lowest temperature. Yes is 45 °F or colder. Removed above 50 °F |
+| `Bad Weather?: Rain Coat` | Gets a yes or no with the highest chance of rain. Yes is 40% or more. Removed below 20% without snow |
 | `Flight: Check-in` | Due the day before the flight, if Trek has a booking of the type flight |
 | `Not flying?` | Removed if Trek has a flight |
 | `5 days?` | Removed if the trip is shorter than 5 days |
+| `International?` | Removed if all places are close together and in a time zone of the United States |
+
+Tasks are only removed when the list is made, and the two for the weather only if the forecast
+covers the whole trip. If it turns cold or rainy later, they come back.
 
 The weather is updated every morning until the trip starts. If the trip moves, the due dates
 move too. To change what is on the list, change the template, but keep the start of these titles.
@@ -100,7 +105,8 @@ move too. To change what is on the list, change the template, but keep the start
    It is shown once.
 2. In n8n, save it as a **Bearer Auth** credential named `Trek`.
 3. Import `trip-packing-list.json`. Select `Trek` in **Read trips** and **Read trip**, and
-   `Todoist` in **Read projects**, **Copy the template**, **Read tasks** and **Change tasks**.
+   `Todoist` in **Read projects**, **Copy the template**, **Read tasks**, **Change tasks** and
+   **Describe the project**.
 4. In **Settings**, enter the ID of the template as `templateId`. It starts with `UT_`.
    `daysBefore` sets how early the list is created.
 5. Select the error workflow, and publish.
