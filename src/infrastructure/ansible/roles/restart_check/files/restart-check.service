@@ -1,0 +1,6 @@
+[Unit]
+Description=Check if the MS-01 needs a restart
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/restart-check

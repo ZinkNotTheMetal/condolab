@@ -108,6 +108,8 @@ Grafana itself.
 | NVMe drive worn | 80% of the rated life is used |
 | NVMe drive errors | The drive could not read or write some data in the last day |
 | Container unhealthy | The health check of a running container keeps failing for 5 minutes. For `qbittorrent-gluetun`, this means that the VPN is down |
+| MS-01 needs a restart | A new kernel is waiting. It creates a Todoist task instead of a message |
+| Restart check failed | The check below did not work for an hour, or is older than 2 days |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
 home or on the VPN.
@@ -134,18 +136,30 @@ The container socket gives full control over the MS-01, so `podman-exporter` doe
 
 Grafana runs on the MS-01, so it cannot report that the MS-01 or the internet is down.
 
-It needs two secrets in the `apps` project in Infisical, under Production:
+It needs three secrets in the `apps` project in Infisical, under Production:
 
 - `PUSHOVER_WZ_USERKEY` is the user key of the Pushover account
 - `PUSHOVER_APITOKEN_GRAFANA` is the API token of the Pushover application for Grafana
+- `N8N_WEBHOOK_TOKEN` is for the [n8n workflow](n8n-compose-stack.md#set-up-the-workflows) that
+  creates the restart task
 
-Add both before you deploy. Without them, the monitoring stack is not deployed.
+Add all of them before you deploy. Without them, the monitoring stack is not deployed.
 
 To send a test, open **Alerting > Contact points** in Grafana and test `Pushover`.
 
 To add an alert, add a rule to `rules.yaml` with a `summary`, which becomes the message.
 The label `type: event` is for something that happens once, and leaves out the recovery
 message. The label `priority: emergency` is for outages and data risk.
+
+### Restart check
+
+Security updates install every day, but the MS-01 only uses a new kernel after a restart. A
+timer checks this every day at 08:00 and 2 minutes after a start. It also checks if the ZFS
+module is ready for the new kernel, because the apps do not start without it.
+
+Set it up from your computer with `just restart-check-ms01`. `node-exporter` reads the result
+from `/var/lib/node-exporter/restart.prom`. To check again right away, run
+`sudo systemctl start restart-check` on the MS-01.
 
 ## NAS
 

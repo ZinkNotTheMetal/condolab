@@ -87,8 +87,9 @@ just cloudflare output service_tokens
 A token lasts one year. After that, the phone cannot sync outside the VPN. It keeps new
 workouts and syncs them at home or on the VPN. Browsers are not affected.
 
-Set up a reminder once: in Cloudflare, open **Notifications**, select **Add**, and choose
-**Expiring Access Service Token**. It sends an email a week before.
+[n8n](n8n-compose-stack.md#workflows) creates a Todoist task 30 days before a token expires.
+As a backup, Cloudflare can send an email a week before: open **Notifications**, select
+**Add**, and choose **Expiring Access Service Token**.
 
 To renew a token before it expires:
 

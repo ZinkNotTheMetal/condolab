@@ -1,0 +1,9 @@
+[Unit]
+Description=Check every day, and after a restart, if the MS-01 needs a restart
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*-*-* 08:00
+
+[Install]
+WantedBy=timers.target
