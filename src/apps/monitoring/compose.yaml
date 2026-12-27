@@ -256,7 +256,7 @@ services:
   # For container health, which cAdvisor does not report for Podman.
   podman-exporter:
     # Version 2 is for Podman 6. The MS-01 has Podman 5.
-    image: quay.io/navidys/prometheus-podman-exporter:v1.21.4
+    image: quay.io/navidys/prometheus-podman-exporter:v2.1.0
     container_name: monitoring-podman-exporter
     restart: unless-stopped
     depends_on:
