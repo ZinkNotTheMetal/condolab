@@ -1,7 +1,8 @@
 # Apps
 
 `doco-cd` deploys every folder here to the MS-01, except
-[Pi-hole](../../docs/host-setup/pihole-compose-stack.md), which runs on the
+[Pi-hole](../../docs/host-setup/pihole-compose-stack.md) and
+[its health check](healthchecks-dns/README.md), which run on the
 Raspberry Pi. A merge to `main` is the
 deployment, and a revert is the rollback. It checks for changes every three
 minutes.
