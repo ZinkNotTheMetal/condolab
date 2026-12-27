@@ -17,7 +17,7 @@
         0,
         0
       ],
-      "webhookId": "ms01-restart",
+      "webhookId": "f9d527d5-ca81-49b1-8af9-290d460ef437",
       "credentials": {
         "httpHeaderAuth": {
           "id": "REPLACE",
