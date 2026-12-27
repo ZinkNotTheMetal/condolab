@@ -449,3 +449,127 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0] }
+
+      - uid: nas-share
+        title: NAS share not mounted
+        condition: problem
+        # The metric is there for every mounted share. Its value does not matter.
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The NAS answers, but its share {{ $labels.mountpoint }} is not mounted on the MS-01.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                (
+                  label_replace(up{job="node"} == 1, "mountpoint", "/mnt/Backups", "", "") or
+                  label_replace(up{job="node"} == 1, "mountpoint", "/mnt/Files", "", "") or
+                  label_replace(up{job="node"} == 1, "mountpoint", "/mnt/Media", "", "")
+                )
+                unless on (mountpoint) node_filesystem_device_error{job="node", fstype=~"nfs4?"}
+                and on() (up{job="nas"} == 1)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+  - orgId: 1
+    name: nvme
+    folder: Condolab
+    interval: 1m
+    rules:
+      - uid: nvme-failing
+        title: NVMe drive failing
+        condition: problem
+        for: 1m
+        noDataState: OK
+        execErrState: OK
+        labels:
+          priority: emergency
+        annotations:
+          summary: >-
+            Drive {{ $labels.device }} in the MS-01 reports that it is failing. Replace it soon.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                (smartctl_device_critical_warning{job="smartctl"} > bool 0)
+                + (smartctl_device_smart_status{job="smartctl"} == bool 0)
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: nvme-worn
+        title: NVMe drive worn
+        condition: problem
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            Drive {{ $labels.device }} in the MS-01 has used {{ printf "%.0f" $values.value.Value }}% of its rated life.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                smartctl_device_percentage_used{job="smartctl"}
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [79] }
+
+      - uid: nvme-errors
+        title: NVMe drive errors
+        condition: problem
+        # Not num_err_log_entries, which also counts harmless commands.
+        for: 1m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            Drive {{ $labels.device }} in the MS-01 could not read or write some data in the last day.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                increase(smartctl_device_media_errors{job="smartctl"}[1d])
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }

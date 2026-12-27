@@ -194,8 +194,6 @@ services:
       start_period: 60s
     command:
       - --path.rootfs=/host
-      # The default list plus nfs, because the NAS reports its own free space.
-      - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nfs4?|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|erofs|sysfs|tracefs)$$
     pid: host
     volumes:
       - /:/host:ro,rslave
@@ -226,6 +224,34 @@ services:
       default:
       # Only to reach the NAS.
       proxy:
+
+  smartctl-exporter:
+    image: prometheuscommunity/smartctl-exporter:v0.15.0
+    container_name: monitoring-smartctl-exporter
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9633/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    command:
+      - --smartctl.interval=5m
+      - --smartctl.device=/dev/nvme0
+      - --smartctl.device=/dev/nvme1
+      - --smartctl.device=/dev/nvme2
+    # Reading the health of an NVMe drive needs root and SYS_ADMIN, but nothing else.
+    user: root
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    devices:
+      - /dev/nvme0:/dev/nvme0
+      - /dev/nvme1:/dev/nvme1
+      - /dev/nvme2:/dev/nvme2
 
   cadvisor:
     image: ghcr.io/google/cadvisor:0.61.1

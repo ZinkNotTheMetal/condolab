@@ -12,6 +12,11 @@ scrape_configs:
     static_configs:
       - targets:
           - monitoring-node-exporter:9100
+    metric_relabel_configs:
+      # Wrong for the NAS shares, because node-exporter cannot open them. The NAS reports its own.
+      - source_labels: [__name__, fstype]
+        regex: node_filesystem_(size_bytes|free_bytes|avail_bytes|files|files_free);nfs4?
+        action: drop
 
   - job_name: cadvisor
     static_configs:
@@ -59,3 +64,11 @@ scrape_configs:
       - source_labels: [__name__]
         regex: diskSMART.*|serialNumber|service.*
         action: drop
+
+  - job_name: smartctl
+    static_configs:
+      - targets:
+          - monitoring-smartctl-exporter:9633
+    metric_relabel_configs:
+      - regex: serial_number
+        action: labeldrop
