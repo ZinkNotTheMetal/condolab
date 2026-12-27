@@ -254,7 +254,7 @@ services:
       - /dev/nvme2:/dev/nvme2
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:0.61.1
+    image: ghcr.io/google/cadvisor:v0.62.0
     container_name: monitoring-cadvisor
     restart: unless-stopped
     healthcheck:
