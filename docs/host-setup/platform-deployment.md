@@ -64,7 +64,7 @@ tunnel command with the right address.
 
 ### 5. Start doco-cd
 
-Run `just doco-cd-ms01`. It also connects doco-cd to the Raspberry Pi that runs
+Run `just doco-cd`. It also connects doco-cd to the Raspberry Pi that runs
 [Pi-hole](pihole-compose-stack.md). Then check `docker compose -p doco-cd logs` on the host.
 
 ## Replace Docker with Podman
@@ -112,7 +112,7 @@ are not removed automatically.
   newer one has already changed. Restore the backup taken before the update,
   then deploy the older version.
 - **Broken doco-cd:** revert the version on `main`, pull, run
-  `docker compose -p doco-cd rm -sf` on the host, then run `just doco-cd-ms01`. Keep the
+  `docker compose -p doco-cd rm -sf` on the host, then run `just doco-cd`. Keep the
   `doco-cd_data` volume.
 - **Rebuilt host:** restore `/condolab-data-zfs/databases/infisical/postgres-19`
   before running the platform role. The doco-cd machine identity is stored in

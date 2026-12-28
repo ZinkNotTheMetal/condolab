@@ -19,6 +19,7 @@ Primary documentation for the condo lab.
 - [Plex Compose stack](host-setup/plex-compose-stack.md)
 - [Ollama Compose stack](host-setup/ollama-compose-stack.md)
 - [SearXNG Compose stack](host-setup/searxng-compose-stack.md)
+- [DNS server on Debian 13](host-setup/dns-server-debian-13.md)
 - [Pi-hole Compose stack](host-setup/pihole-compose-stack.md)
 - [Container updates](host-setup/container-updates.md)
 - [CloudBeaver Compose stack](host-setup/cloudbeaver-compose-stack.md)

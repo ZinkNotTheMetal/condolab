@@ -60,11 +60,15 @@ backup-ms01: (_playbook-ms01 "backup")
 # Step 2: deploy or update Infisical, then print how to set up doco-cd.
 infisical-ms01: (_playbook-ms01 "infisical")
 
-# Step 3: install doco-cd, once its machine identity exists in Infisical.
-doco-cd-ms01: trust-dns-server-host-key (_playbook-ms01 "doco-cd")
+# Step 3: install doco-cd on ms01 and connect it to the Raspberry Pi. Run it again after the Pi is reinstalled.
+doco-cd: trust-dns-server-host-key (_playbook-ms01 "doco-cd")
 
 _playbook-ms01 playbook: trust-ms01-host-key
     @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/{{playbook}}.yml --limit ms01-01 --ask-vault-pass
+
+# Set up the Raspberry Pi and Podman. Run it again to install all updates.
+ansible-dns-server: trust-dns-server-host-key
+    @cd {{ansible_dir}} && ANSIBLE_CONFIG=ansible.cfg ansible-galaxy collection install -r requirements.yml && ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventory/hosts.yml playbooks/dns.yml --limit dns-server --ask-vault-pass
 
 # Install a local public key for passwordless SSH to MS01.
 copy-ssh-id-ms01 user=ms01_user pubkey=ms01_pubkey:

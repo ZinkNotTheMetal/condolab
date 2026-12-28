@@ -1,0 +1,29 @@
+---
+- name: Set up the DNS server
+  hosts: dns
+  become: true
+  gather_facts: true
+  pre_tasks:
+    # The Podman role deletes Docker, so this never runs on the old installation.
+    - name: Assert the host runs Debian 13
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Debian'
+          - ansible_facts['distribution_major_version'] == '13'
+        fail_msg: Install Debian 13 first. See docs/host-setup/dns-server-debian-13.md.
+        quiet: true
+  roles:
+    # First, because the other roles download packages.
+    - role: host_dns
+    - role: common
+    - role: security_updates
+    - role: podman
+  tasks:
+    # The user that Pi-hole runs as in its container.
+    - name: Create the Pi-hole data directory
+      ansible.builtin.file:
+        path: /opt/condolab/pihole
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: '0755'

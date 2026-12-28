@@ -26,25 +26,20 @@ itself still uses public DNS.
 ## Set up
 
 1. Add `PIHOLE_PASSWORD` to the `apps` project in Infisical, under Production.
-2. Make sure your SSH key works for `william@192.168.0.111`.
-3. Run `just doco-cd-ms01`. It creates an SSH key for `doco-cd` and allows it on
+2. Set up the Pi with [DNS server on Debian 13](dns-server-debian-13.md).
+3. Run `just doco-cd`. It creates an SSH key for `doco-cd` and allows it on
    the Pi. The key can only reach the container engine, but that is as powerful
    as a root login.
 4. Merge to `main`.
 
 The Pi must use a DNS server other than the UniFi gateway or itself, because the
-gateway refuses its lookups:
-
-```bash
-sudo nmcli con modify "Wired connection 1" ipv4.ignore-auto-dns yes ipv4.dns "1.1.1.1 9.9.9.9" ipv6.ignore-auto-dns yes
-sudo nmcli device reapply eth0
-```
+gateway refuses its lookups. Ansible sets this with `host_dns_servers`.
 
 ### Turn the connection off
 
 Set `platform_doco_cd_remote_enabled` to `false` in
 `src/infrastructure/ansible/inventory/host_vars/ms01-01.yml` and run
-`just doco-cd-ms01`. This deletes the key and the Docker context from the MS-01.
+`just doco-cd`. This deletes the key and the Docker context from the MS-01.
 Pi-hole keeps running, but `doco-cd` can no longer update it.
 
 Remove `src/apps/pihole` and `src/apps/healthchecks-dns` from `main` as well, or `doco-cd`
@@ -83,9 +78,7 @@ The web page is `https://pihole.zinkzone.tech`. If Traefik or DNS is down, use
 
 - **No DNS on the network:** set the DNS server in UniFi to `8.8.8.8`. The
   `zinkzone.tech` addresses do not work until Pi-hole is back.
-- **Pi was reinstalled:** run `just doco-cd-ms01` again for the new SSH host key.
-  Remove the old one from your own `known_hosts` first with
-  `ssh-keygen -R 192.168.0.111`.
+- **Pi must be reinstalled:** follow [DNS server on Debian 13](dns-server-debian-13.md).
 
 ## Related docs
 

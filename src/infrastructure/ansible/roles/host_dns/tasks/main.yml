@@ -1,0 +1,13 @@
+---
+# Replaces the DNS servers from DHCP on every connection.
+- name: Set the DNS servers of the host
+  ansible.builtin.template:
+    src: dns.conf.j2
+    dest: /etc/NetworkManager/conf.d/90-condolab-dns.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload NetworkManager
+
+- name: Use the DNS servers now
+  ansible.builtin.meta: flush_handlers

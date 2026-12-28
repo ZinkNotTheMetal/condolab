@@ -1,0 +1,6 @@
+// Managed by Ansible. Added to the origins in 52condolab-unattended-upgrades.
+Unattended-Upgrade::Origins-Pattern {
+{% for origin in security_updates_extra_origins %}
+  "{{ origin }}";
+{% endfor %}
+};
