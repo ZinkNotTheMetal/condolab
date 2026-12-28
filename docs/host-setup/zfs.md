@@ -13,7 +13,7 @@ just zfs-ms01
 `just ansible-ms01` does this too, as part of the whole host.
 
 **This restores the setup, not the data.** Snapshots are on the same drives, so they are
-not a backup.
+not a backup. For that, see [Backup](backup.md).
 
 ## Snapshots
 
@@ -53,7 +53,7 @@ zpool status
 
 ### Both pool drives failed
 
-Create an empty pool on two new drives, then restore the data from a backup. The role
+Create an empty pool on two new drives, then [restore the data](backup.md#both-pool-drives-failed). The role
 refuses a drive that has anything on it, and never creates a pool without these values:
 
 ```bash

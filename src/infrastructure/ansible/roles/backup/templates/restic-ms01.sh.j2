@@ -1,0 +1,16 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# Runs Restic with the repository of this host, for example: restic-ms01 snapshots
+set -eu
+
+# Opening the folder mounts the share. Without it, the folder is on the boot drive.
+ls {{ backup_nas_mount }} >/dev/null
+case "$(stat -f -c %T {{ backup_nas_mount }})" in
+  nfs*) ;;
+  *) echo "The NAS is not mounted at {{ backup_nas_mount }}." >&2; exit 1 ;;
+esac
+
+export RESTIC_REPOSITORY="{{ backup_repository }}"
+export RESTIC_PASSWORD_FILE=/etc/restic/password
+export RESTIC_CACHE_DIR=/var/cache/restic
+exec restic --retry-lock 2h "$@"

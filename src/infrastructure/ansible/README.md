@@ -16,6 +16,7 @@ The bootstrap currently does these things:
 8. install Podman, with the Docker CLI and Compose, on hosts that enable it
 9. deploy Infisical, then doco-cd
 10. set up [ZFS](../../../docs/host-setup/zfs.md), before everything else
+11. back up to the NAS with [Restic](../../../docs/host-setup/backup.md)
 
 ## Inventory
 

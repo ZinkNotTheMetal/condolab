@@ -40,6 +40,11 @@ vault_infisical_env: |
 # Infisical is running.
 vault_doco_client_secret: ""
 
+# Password of the backups on the NAS. Generate it with: openssl rand -hex 32
+# Why it is here: Infisical is part of the backup, so it cannot store it.
+# Also save it in your password manager. Without it, the backups cannot be read.
+vault_restic_password: ""
+
 # sudo password of the Ansible user on the MS-01.
 # Why it is here: Ansible uses it instead of asking for it on every run.
 ansible_become_password: ""

@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Check the backups every week
+
+[Timer]
+OnCalendar={{ backup_check_time }}
+# Catches up after the MS-01 was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

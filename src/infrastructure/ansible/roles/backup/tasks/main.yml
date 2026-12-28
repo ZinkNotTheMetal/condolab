@@ -1,0 +1,119 @@
+---
+- name: Assert the backup password and the pool are known
+  ansible.builtin.assert:
+    that:
+      - vault_restic_password | default('', true) | length > 0
+      - backup_pool | length > 0
+    fail_msg: >-
+      vault_restic_password is missing. Add it to inventory/group_vars/all/vault.yml, and
+      save it in your password manager. See docs/host-setup/backup.md.
+    quiet: true
+
+- name: Install Restic
+  ansible.builtin.apt:
+    name: restic
+    state: present
+
+- name: Create the backup directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - /etc/restic
+    - /var/cache/restic
+    - "{{ backup_dir }}"
+    - "{{ backup_dir }}/data"
+    - "{{ backup_dir }}/dumps"
+
+- name: Create the directory that node-exporter reads
+  ansible.builtin.file:
+    path: /var/lib/node-exporter
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the backup password from Ansible Vault
+  ansible.builtin.copy:
+    content: "{{ vault_restic_password }}"
+    dest: /etc/restic/password
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Write the list of what to leave out
+  ansible.builtin.template:
+    src: exclude.j2
+    dest: /etc/restic/exclude
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the backup scripts
+  ansible.builtin.template:
+    src: "{{ item }}.sh.j2"
+    dest: "/usr/local/sbin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - restic-ms01
+    - condolab-backup
+
+- name: Install the script that reports the result
+  ansible.builtin.copy:
+    src: backup-status.sh
+    dest: /usr/local/sbin/backup-status
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the services and timers
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - condolab-backup.service
+    - condolab-backup.timer
+    - condolab-backup-check.service
+    - condolab-backup-check.timer
+
+# Exit code 10 means that there is no repository, and 12 that the password is wrong.
+- name: Look for the repository on the NAS
+  ansible.builtin.command: /usr/local/sbin/restic-ms01 cat config
+  register: backup_repository_config
+  changed_when: false
+  failed_when: backup_repository_config.rc not in [0, 10]
+  check_mode: false
+
+- name: Create the repository
+  ansible.builtin.command: /usr/local/sbin/restic-ms01 init
+  changed_when: true
+  when: backup_repository_config.rc == 10
+
+- name: Make the first backup and check it
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    daemon_reload: true
+  loop:
+    - condolab-backup.service
+    - condolab-backup-check.service
+  when: backup_repository_config.rc == 10
+
+- name: Enable the timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+  loop:
+    - condolab-backup.timer
+    - condolab-backup-check.timer

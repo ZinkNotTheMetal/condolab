@@ -1,0 +1,25 @@
+---
+# The NAS share, and the folder in it that is only for this host.
+backup_nas_mount: /mnt/Backups
+backup_repository: "{{ backup_nas_mount }}/MS-01/restic"
+backup_pool: "{{ zfs_pool }}"
+backup_pool_mountpoint: "{{ zfs_pool_mountpoint }}"
+# Restic uses the paths to find the previous backup, so do not change this.
+backup_dir: /var/lib/condolab-backup
+# Besides the pool.
+backup_extra_paths:
+  - /opt/condolab
+# Below the pool. Only what an app can make or download again.
+backup_exclude:
+  - apps/ollama/models
+  - apps/plex/transcode
+  - apps/plex/config/Library/Application Support/Plex Media Server/Cache
+  - apps/plex/config/Library/Application Support/Plex Media Server/Crash Reports
+backup_keep:
+  daily: 7
+  weekly: 4
+  monthly: 6
+backup_time: "*-*-* 03:00"
+backup_check_time: "Sun *-*-* 05:00"
+# How much of the data the weekly check reads.
+backup_check_data: 5%

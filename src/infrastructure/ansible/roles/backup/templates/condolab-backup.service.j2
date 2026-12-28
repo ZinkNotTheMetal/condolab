@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Back up the MS-01 to the NAS
+Wants=network-online.target
+After=network-online.target podman-restart.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/condolab-backup
+ExecStopPost=/usr/local/sbin/backup-status backup
+TimeoutStartSec=6h
+Nice=10
+IOSchedulingClass=idle
+# The mounted snapshots are only visible here, and are gone when it stops.
+PrivateMounts=true

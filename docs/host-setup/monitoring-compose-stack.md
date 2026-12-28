@@ -109,6 +109,7 @@ Grafana itself.
 | NVMe drive errors | The drive could not read or write some data in the last day |
 | Container unhealthy | The health check of a running container keeps failing for 5 minutes. For `qbittorrent-gluetun`, this means that the VPN is down |
 | MS-01 needs a restart | A new kernel is waiting. It creates a Todoist task instead of a message |
+| Backup failed | The [backup to the NAS](backup.md) or its weekly check failed, or did not run |
 | Restart check failed | The check below did not work for an hour, or is older than 2 days |
 
 An alert that stays active is sent again after a day. Links in an alert only open at
