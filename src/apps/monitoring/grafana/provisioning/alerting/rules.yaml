@@ -641,3 +641,42 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0] }
+
+      - uid: ms01-backup
+        title: Backup failed
+        condition: problem
+        # Failed, missing, or too long ago: 30 hours for a backup, and 8 days for a check.
+        for: 1h
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: >-
+            The {{ if eq $labels.task "check" }}weekly check of the backups{{ else }}backup of the MS-01 to the NAS{{ end }}
+            did not work. Run "journalctl -u condolab-backup{{ if eq $labels.task "check" }}-check{{ end }}" on it.
+        data:
+          - refId: value
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: value
+              expr: >-
+                (
+                  (ms01_backup_success{job="node"} == bool 0)
+                  + (
+                    (time() - ms01_backup_success_time_seconds{job="node", task="backup"} > bool 108000) or
+                    (time() - ms01_backup_success_time_seconds{job="node", task="check"} > bool 691200)
+                  )
+                )
+                or on (task) (
+                  label_replace(up{job="node"} == 1, "task", "backup", "", "") or
+                  label_replace(up{job="node"} == 1, "task", "check", "", "")
+                )
+              instant: true
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }

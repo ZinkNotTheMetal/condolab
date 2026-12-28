@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Back up the MS-01 every night
+
+[Timer]
+OnCalendar={{ backup_time }}
+# Catches up after the MS-01 was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

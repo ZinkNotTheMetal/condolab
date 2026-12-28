@@ -1,0 +1,61 @@
+#!/bin/bash
+# {{ ansible_managed }}
+# Exports the databases, and backs up a snapshot of the pool to the NAS.
+set -euo pipefail
+umask 077
+
+pool="{{ backup_pool }}"
+pool_mountpoint="{{ backup_pool_mountpoint }}"
+snapshot="$pool@restic"
+dumps="{{ backup_dir }}/dumps"
+data="{{ backup_dir }}/data"
+failed=0
+
+cleanup() {
+  if mountpoint -q "$data"; then umount -R "$data"; fi
+  # Always with the @, so this can only remove the snapshot.
+  if zfs list -H -t snapshot "$snapshot" >/dev/null 2>&1; then zfs destroy -r "$snapshot"; fi
+}
+trap cleanup EXIT
+
+# Fails early if the NAS or the repository is missing.
+restic-ms01 cat config >/dev/null
+# Removes only the locks of runs that were cut off, for example by a power cut.
+restic-ms01 unlock
+
+# Also stopped ones, so a database that is down is reported, and not left out.
+databases=$(docker ps -a --format '{% raw %}{{.Names}} {{.Image}}{% endraw %}' | awk '$2 ~ /(^|\/)postgres:/ { print $1 }')
+if [ -z "$databases" ]; then
+  echo "No database was found." >&2
+  failed=1
+fi
+
+for name in $databases; do
+  # Without compression, Restic only saves what changed.
+  if docker exec "$name" sh -c 'pg_dump --username="$POSTGRES_USER" --format=custom --compress=0 "$POSTGRES_DB"' > "$dumps/$name.partial"; then
+    mv "$dumps/$name.partial" "$dumps/$name.dump"
+  else
+    # The files are still worth a backup.
+    echo "The export of $name failed. The backup has the previous one." >&2
+    rm -f "$dumps/$name.partial"
+    failed=1
+  fi
+done
+
+# One snapshot of all datasets at the same moment.
+cleanup
+zfs snapshot -r "$snapshot"
+while IFS=$'\t' read -r dataset mountpoint; do
+  case "$mountpoint/" in
+    "$pool_mountpoint"/*) mount -t zfs -o ro "$dataset@restic" "$data${mountpoint#"$pool_mountpoint"}" ;;
+    *) echo "$dataset is not below $pool_mountpoint, so it is not in the backup." >&2; failed=1 ;;
+  esac
+done < <(zfs list -H -t filesystem -o name,mountpoint -s name -r "$pool")
+
+restic-ms01 backup --host "{{ inventory_hostname }}" --exclude-file /etc/restic/exclude \
+  "$data" "$dumps"{% for path in backup_extra_paths %} "{{ path }}"{% endfor %}
+
+restic-ms01 forget --host "{{ inventory_hostname }}" --group-by host --prune \
+  --keep-daily {{ backup_keep.daily }} --keep-weekly {{ backup_keep.weekly }} --keep-monthly {{ backup_keep.monthly }}
+
+exit "$failed"

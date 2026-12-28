@@ -26,6 +26,7 @@ Primary documentation for the condo lab.
 - [openGym Compose stack](host-setup/opengym-compose-stack.md)
 - [Trek Compose stack](host-setup/trek-compose-stack.md)
 - [ZFS](host-setup/zfs.md)
+- [Backup](host-setup/backup.md)
 
 ### Standards
 

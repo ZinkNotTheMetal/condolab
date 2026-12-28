@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Check the backups of the MS-01
+Wants=network-online.target
+After=network-online.target condolab-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/restic-ms01 check --read-data-subset={{ backup_check_data | replace('%', '%%') }}
+ExecStopPost=/usr/local/sbin/backup-status check
+TimeoutStartSec=6h
+Nice=10
+IOSchedulingClass=idle

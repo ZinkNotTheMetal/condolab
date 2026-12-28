@@ -54,6 +54,9 @@ zfs-ms01: (_playbook-ms01 "zfs")
 # Set up only the check that tells if ms01 needs a restart. Step 1 does this too.
 restart-check-ms01: (_playbook-ms01 "restart-check")
 
+# Set up the backup to the NAS, after doco-cd. The first run also makes a backup.
+backup-ms01: (_playbook-ms01 "backup")
+
 # Step 2: deploy or update Infisical, then print how to set up doco-cd.
 infisical-ms01: (_playbook-ms01 "infisical")
 
