@@ -142,6 +142,6 @@
       - "3. Create a machine identity named doco-cd with Universal Auth and read-only access to the project."
       - "4. Put its client ID in src/platform/doco-cd/compose.yaml and merge that to main."
       - "5. Put its client secret in vault_doco_client_secret: ansible-vault edit inventory/group_vars/all/vault.yml"
-      - "6. Run: just doco-cd-ms01"
+      - "6. Run: just doco-cd"
   vars:
     platform_infisical_ip: "{{ platform_infisical_started.container.NetworkSettings.Networks.infisical_infisical.IPAddress }}"

@@ -1,0 +1,27 @@
+bootstrap_upgrade_packages: true
+bootstrap_upgrade_os: true
+timezone: America/Chicago
+
+bootstrap_admin_users:
+  - william
+
+bootstrap_packages:
+  - sudo
+  - curl
+  - ca-certificates
+  - dnsutils
+  - htop
+  - needrestart
+  - vim
+
+# This host does not use the NAS, so DNS works without it.
+nfs_mounts: []
+
+# The kernel and firmware come from Raspberry Pi, not from Debian.
+security_updates_extra_origins:
+  - origin=Raspberry Pi Foundation,codename=${distro_codename}
+
+# The gateway refuses lookups from this host, and Pi-hole may not be running yet.
+host_dns_servers:
+  - 1.1.1.1
+  - 9.9.9.9

@@ -45,6 +45,6 @@ vault_doco_client_secret: ""
 # Also save it in your password manager. Without it, the backups cannot be read.
 vault_restic_password: ""
 
-# sudo password of the Ansible user on the MS-01.
+# sudo password of the Ansible user on the MS-01 and the Raspberry Pi.
 # Why it is here: Ansible uses it instead of asking for it on every run.
 ansible_become_password: ""

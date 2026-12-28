@@ -20,7 +20,9 @@ The bootstrap currently does these things:
 
 ## Inventory
 
-The MS01 host is defined in `inventory/hosts.yml` under the `homelab` group.
+The MS01 host is defined in `inventory/hosts.yml` under the `homelab` group. The
+Raspberry Pi is in the `dns` group and has its own playbook, `playbooks/dns.yml`. See
+[DNS server on Debian 13](../../../docs/host-setup/dns-server-debian-13.md).
 
 Use `inventory/group_vars/` and `inventory/host_vars/` as the canonical variable
 tree for this inventory.
@@ -48,7 +50,7 @@ ansible-playbook playbooks/bootstrap.yml --ask-vault-pass
 ```
 
 From the repository root, the same setup runs as three steps: `just ansible-ms01`,
-`just infisical-ms01`, and `just doco-cd-ms01`. See
+`just infisical-ms01`, and `just doco-cd`. See
 [Platform deployment](../../../docs/host-setup/platform-deployment.md) before the
 first run.
 
