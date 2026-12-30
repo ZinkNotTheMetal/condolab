@@ -2,7 +2,7 @@ name: infisical
 
 services:
   app:
-    image: infisical/infisical:v0.167.29
+    image: infisical/infisical:v0.167.31
     container_name: infisical-app
     restart: unless-stopped
     depends_on:
