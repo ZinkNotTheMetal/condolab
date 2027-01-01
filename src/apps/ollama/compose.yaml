@@ -2,7 +2,7 @@ name: ollama
 
 services:
   app:
-    image: ollama/ollama:0.40.25
+    image: ollama/ollama:0.40.26
     container_name: ollama-app
     restart: unless-stopped
     environment:
