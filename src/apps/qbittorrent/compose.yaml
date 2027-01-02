@@ -20,7 +20,7 @@ services:
       - proxy
 
   gluetun:
-    image: qmcgaw/gluetun:v3.41.3
+    image: qmcgaw/gluetun:v3.41.4
     container_name: qbittorrent-gluetun
     restart: unless-stopped
     cap_add:
